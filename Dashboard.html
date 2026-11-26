@@ -6,7 +6,9 @@
 <title>STOCK OPNAME FISIK</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
 
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
 
@@ -529,13 +531,82 @@ BERSIHKAN
 
 <!-- HALAMAN FITUR LAPORAN -->
 
-<div id="otherPage" class="panel hidden">
+<!-- HALAMAN LAPORAN STOK OPNAME -->
 
-<h3 id="otherTitle"></h3>
+<div id="otherPage" class="hidden">
 
-<p>Fitur ini akan kita aktifkan pada tahap berikutnya.</p>
+<div class="panel">
 
-<button class="secondary" data-page="home">KEMBALI</button>
+<h3>📑 LAPORAN STOK OPNAME FISIK</h3>
+
+<p>MAHKAMAH SYAR'IYAH LHOKSUKON</p>
+
+<button class="secondary" data-page="home">
+KEMBALI
+</button>
+
+<p class="status" id="statusLaporan"></p>
+
+</div>
+
+<div class="panel">
+
+<h3>PERIODE LAPORAN</h3>
+
+<label>Tanggal Mulai</label>
+<input type="date" id="tanggalMulai">
+
+<label>Tanggal Akhir</label>
+<input type="date" id="tanggalAkhir">
+
+<button class="primary" id="tampilkanLaporan">
+TAMPILKAN LAPORAN
+</button>
+
+</div>
+
+<div class="panel hidden" id="hasilLaporan">
+
+<h3>HASIL LAPORAN STOK OPNAME</h3>
+
+<p id="periodeLaporan"></p>
+
+<div class="table-wrap">
+
+<table>
+
+<thead>
+<tr>
+<th>No.</th>
+<th>Kode</th>
+<th>Nama Barang</th>
+<th>Satuan</th>
+<th>Stok Awal</th>
+<th>Barang Masuk</th>
+<th>Barang Keluar</th>
+<th>Stok Akhir</th>
+<th>Stok Minimum</th>
+<th>Status</th>
+</tr>
+</thead>
+
+<tbody id="daftarLaporan"></tbody>
+
+</table>
+
+</div>
+
+<br>
+
+<button class="primary" id="cetakPDF">
+UNDUH PDF
+</button>
+
+<button class="primary" id="cetakExcel">
+UNDUH EXCEL
+</button>
+
+</div>
 
 </div>
 </div>
@@ -1544,7 +1615,339 @@ tombol.textContent = "SIMPAN BARANG KELUAR";
 
 });
 
+// ======================================
+// LAPORAN STOK OPNAME
+// ======================================
 
+let dataLaporan = [];
+
+document.getElementById("tampilkanLaporan")
+.addEventListener("click", async function() {
+
+const mulai = document.getElementById("tanggalMulai").value;
+const akhir = document.getElementById("tanggalAkhir").value;
+
+const status = document.getElementById("statusLaporan");
+const hasil = document.getElementById("hasilLaporan");
+const tbody = document.getElementById("daftarLaporan");
+
+if(!mulai || !akhir) {
+  alert("Pilih tanggal mulai dan tanggal akhir.");
+  return;
+}
+
+if(mulai > akhir) {
+  alert("Tanggal mulai tidak boleh melebihi tanggal akhir.");
+  return;
+}
+
+const tombol = this;
+tombol.disabled = true;
+tombol.textContent = "MEMUAT LAPORAN...";
+
+try {
+
+  const awal = mulai + "T00:00:00+07:00";
+
+  const tanggalBesok = new Date(akhir + "T00:00:00");
+  tanggalBesok.setDate(tanggalBesok.getDate() + 1);
+
+  const tahun = tanggalBesok.getFullYear();
+  const bulan = String(tanggalBesok.getMonth()+1).padStart(2,"0");
+  const hari = String(tanggalBesok.getDate()).padStart(2,"0");
+
+  const batas = `${tahun}-${bulan}-${hari}T00:00:00+07:00`;
+
+  const [barangResult, masukResult, keluarResult] =
+  await Promise.all([
+
+    supabaseClient.from("barang")
+    .select("*")
+    .order("id"),
+
+    supabaseClient.from("barang_masuk")
+    .select("barang_id,jumlah,created_at")
+    .gte("created_at",awal)
+    .lt("created_at",batas),
+
+    supabaseClient.from("barang_keluar")
+    .select("barang_id,jumlah,created_at")
+    .gte("created_at",awal)
+    .lt("created_at",batas)
+
+  ]);
+
+  if(barangResult.error) throw barangResult.error;
+  if(masukResult.error) throw masukResult.error;
+  if(keluarResult.error) throw keluarResult.error;
+
+  const daftarMasuk = {};
+  const daftarKeluar = {};
+
+  (masukResult.data || []).forEach(item => {
+    const id = String(item.barang_id);
+    daftarMasuk[id] = (daftarMasuk[id] || 0) + Number(item.jumlah);
+  });
+
+  (keluarResult.data || []).forEach(item => {
+    const id = String(item.barang_id);
+    daftarKeluar[id] = (daftarKeluar[id] || 0) + Number(item.jumlah);
+  });
+
+  dataLaporan = (barangResult.data || []).map(item => {
+
+    const id = String(item.id);
+
+    const masuk = daftarMasuk[id] || 0;
+    const keluar = daftarKeluar[id] || 0;
+    const stok = Number(item.stock_saat_ini) || 0;
+    const minimum = Number(item.stok_minimum) || 0;
+
+    return {
+      kode: item.kode_barang || "",
+      nama: item.nama_barang || "",
+      satuan: item.satuan || "",
+      stokAwal: Number(item.stock_awal) || 0,
+      masuk: masuk,
+      keluar: keluar,
+      stokAkhir: stok,
+      minimum: minimum,
+      status: stok <= minimum ? "MENIPIS" : "AMAN"
+    };
+
+  });
+
+  tbody.innerHTML = "";
+
+  dataLaporan.forEach((item,index) => {
+
+    const tr = document.createElement("tr");
+
+    [
+      index+1,
+      item.kode,
+      item.nama,
+      item.satuan,
+      item.stokAwal,
+      item.masuk,
+      item.keluar,
+      item.stokAkhir,
+      item.minimum,
+      item.status
+    ].forEach(nilai => {
+
+      const td = document.createElement("td");
+      td.textContent = nilai;
+      tr.appendChild(td);
+
+    });
+
+    tbody.appendChild(tr);
+
+  });
+
+  if(dataLaporan.length === 0) {
+    tbody.innerHTML =
+    '<tr><td colspan="10">Belum ada data barang.</td></tr>';
+  }
+
+  document.getElementById("periodeLaporan").textContent =
+  "Periode: " + mulai + " sampai " + akhir;
+
+  hasil.classList.remove("hidden");
+
+  status.textContent =
+  "Laporan berhasil dibuat. Jumlah barang: " + dataLaporan.length;
+
+  window.scrollTo(0,hasil.offsetTop);
+
+} catch(error) {
+
+  alert("Gagal membuat laporan: " + error.message);
+
+} finally {
+
+  tombol.disabled = false;
+  tombol.textContent = "TAMPILKAN LAPORAN";
+
+}
+
+});
+
+
+// ======================================
+// UNDUH LAPORAN EXCEL
+// ======================================
+
+document.getElementById("cetakExcel")
+.onclick = function() {
+
+  if(!dataLaporan.length) {
+    alert("Tampilkan laporan terlebih dahulu.");
+    return;
+  }
+
+  const tanggalMulai =
+  document.getElementById("tanggalMulai").value;
+
+  const tanggalAkhir =
+  document.getElementById("tanggalAkhir").value;
+
+  const baris = dataLaporan.map((item,index) => ({
+    "No": index+1,
+    "Kode Barang": item.kode,
+    "Nama Barang": item.nama,
+    "Satuan": item.satuan,
+    "Stok Awal": item.stokAwal,
+    "Barang Masuk": item.masuk,
+    "Barang Keluar": item.keluar,
+    "Stok Akhir": item.stokAkhir,
+    "Stok Minimum": item.minimum,
+    "Status": item.status
+  }));
+
+  const worksheet = XLSX.utils.json_to_sheet([
+    {"LAPORAN":"MAHKAMAH SYAR'IYAH LHOKSUKON"},
+    {"LAPORAN":"LAPORAN STOK OPNAME FISIK"},
+    {"LAPORAN":"Periode: " + tanggalMulai + " s.d. " + tanggalAkhir},
+    {},
+    ...baris
+  ]);
+
+  worksheet["!cols"] = [
+    {wch:6},{wch:15},{wch:25},{wch:12},
+    {wch:12},{wch:14},{wch:14},{wch:12},
+    {wch:14},{wch:14}
+  ];
+
+  const workbook = XLSX.utils.book_new();
+
+  XLSX.utils.book_append_sheet(
+    workbook,worksheet,"Laporan Stok"
+  );
+
+  XLSX.writeFile(
+    workbook,
+    "Laporan_Stok_Opname_" + tanggalMulai + "_" + tanggalAkhir + ".xlsx"
+  );
+
+};
+
+
+// ======================================
+// UNDUH LAPORAN PDF
+// ======================================
+
+document.getElementById("cetakPDF")
+.onclick = function() {
+
+  if(!dataLaporan.length) {
+    alert("Tampilkan laporan terlebih dahulu.");
+    return;
+  }
+
+  const { jsPDF } = window.jspdf;
+
+  const doc = new jsPDF({
+    orientation:"landscape",
+    unit:"mm",
+    format:"a4"
+  });
+
+  const mulai =
+  document.getElementById("tanggalMulai").value;
+
+  const akhir =
+  document.getElementById("tanggalAkhir").value;
+
+  doc.setFontSize(14);
+  doc.text("MAHKAMAH SYAR'IYAH LHOKSUKON",148,12,{align:"center"});
+
+  doc.setFontSize(12);
+  doc.text("LAPORAN STOK OPNAME FISIK",148,20,{align:"center"});
+
+  doc.setFontSize(9);
+  doc.text("Periode: " + mulai + " s.d. " + akhir,148,27,{align:"center"});
+
+  const kolom = [
+    "No","Kode","Nama Barang","Satuan",
+    "Stok Awal","Masuk","Keluar",
+    "Stok Akhir","Stok Minimum","Status"
+  ];
+
+  const lebar = [9,20,42,18,22,20,20,22,24,20];
+
+  let y = 36;
+
+  function buatHeader() {
+
+    let x = 8;
+
+    doc.setFontSize(8);
+    doc.setFont(undefined,"bold");
+
+    kolom.forEach((judul,i) => {
+      doc.rect(x,y,lebar[i],9);
+      doc.text(judul,x+1,y+6);
+      x += lebar[i];
+    });
+
+    y += 9;
+    doc.setFont(undefined,"normal");
+
+  }
+
+  buatHeader();
+
+  dataLaporan.forEach((item,index) => {
+
+    if(y > 185) {
+      doc.addPage();
+      y = 15;
+      buatHeader();
+    }
+
+    const nilai = [
+      index+1,
+      item.kode,
+      item.nama,
+      item.satuan,
+      item.stokAwal,
+      item.masuk,
+      item.keluar,
+      item.stokAkhir,
+      item.minimum,
+      item.status
+    ];
+
+    let x = 8;
+
+    nilai.forEach((isi,i) => {
+
+      doc.rect(x,y,lebar[i],8);
+
+      let teks = String(isi);
+
+      if(i === 2 && teks.length > 23) {
+        teks = teks.substring(0,22) + "...";
+      }
+
+      doc.setFontSize(7);
+      doc.text(teks,x+1,y+5);
+
+      x += lebar[i];
+
+    });
+
+    y += 8;
+
+  });
+
+  doc.save(
+    "Laporan_Stok_Opname_" + mulai + "_" + akhir + ".pdf"
+  );
+
+};
 // ======================================
 // LOGOUT
 // ======================================
