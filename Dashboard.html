@@ -1700,14 +1700,14 @@ try {
 
     const masuk = daftarMasuk[id] || 0;
     const keluar = daftarKeluar[id] || 0;
-    const stok = Number(item.stock_saat_ini) || 0;
+    const stok = Number(item.stok_saat_ini) || 0;
     const minimum = Number(item.stok_minimum) || 0;
 
     return {
       kode: item.kode_barang || "",
       nama: item.nama_barang || "",
       satuan: item.satuan || "",
-      stokAwal: Number(item.stock_awal) || 0,
+      stokAwal: Number(item.stok_awal) || 0,
       masuk: masuk,
       keluar: keluar,
       stokAkhir: stok,
