@@ -540,7 +540,7 @@ BERSIHKAN
 <h3>📑 LAPORAN STOK OPNAME FISIK</h3>
 
 <p>MAHKAMAH SYAR'IYAH LHOKSUKON</p>
-
+<div id="laporanPage" class="hidden">
 <button class="secondary" data-page="home">
 KEMBALI
 </button>
@@ -646,6 +646,7 @@ barang: document.getElementById("barangPage"),
 masuk: document.getElementById("masukPage"),
 keluar: document.getElementById("keluarPage"),
 permintaan: document.getElementById("permintaanPage"),
+laporan: document.getElementById("laporanPage"),
 other: document.getElementById("otherPage")
 };
 
@@ -699,15 +700,20 @@ pages.permintaan.classList.remove("hidden");
 
 }
 
+else if(page === "laporan") {
+
+pages.laporan.classList.remove("hidden");
+
+}
+
 else {
 
 pages.other.classList.remove("hidden");
 
 document.getElementById("otherTitle").textContent =
-"📑 LAPORAN STOK OPNAME";
+"HALAMAN LAINNYA";
 
-}
-window.scrollTo(0,0);
+}window.scrollTo(0,0);
 
 }
 
