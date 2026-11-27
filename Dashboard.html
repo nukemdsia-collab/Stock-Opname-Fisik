@@ -98,15 +98,34 @@ footer{text-align:center;padding:20px;font-size:12px;color:#64748b}
 <div id="permintaanPage" class="hidden">
  <div class="panel"><h3>📝 PERMINTAAN BARANG</h3><button class="secondary" data-page="home">KEMBALI</button><p id="statusPermintaan" class="status"></p></div>
  <div class="panel"><h3>FORMULIR PERMINTAAN BARANG</h3><form id="permintaanForm">
-  <label>Nama Pemohon</label><input id="namaPemohon" type="text" required>
-  <label>Bagian / Ruang</label><input id="bagianRuang" type="text" required>
-  <label>Jabatan</label><input id="jabatanPemohon" type="text" required>
-  <label>Pilih Nama Barang</label><select id="pilihBarangPermintaan" required><option value="">Pilih barang</option></select>
-  <label>Jumlah Barang yang Diminta</label><input id="jumlahPermintaan" type="number" min="1" step="1" required>
-  <label>Keterangan / Tujuan Permintaan</label><textarea id="keteranganPermintaan" placeholder="Tuliskan tujuan permintaan barang" required></textarea>
-  <button type="submit" class="primary" id="simpanPermintaan">KIRIM PERMINTAAN</button><button type="reset" class="secondary">BERSIHKAN</button>
+  <label>Nama Pemohon</label>
+  <input id="namaPemohon" type="text" required>
+
+  <label>Bagian / Ruang</label>
+  <input id="bagianRuang" type="text" required>
+
+  <label>Jabatan</label>
+  <input id="jabatanPemohon" type="text" required>
+
+  <label>Tanggal Permintaan</label>
+  <input id="tanggalPermintaan" type="date" required>
+
+  <label>Pilih Nama Barang</label>
+  <select id="pilihBarangPermintaan" required>
+   <option value="">-- Pilih Nama Barang --</option>
+  </select>
+
+  <label>Jumlah Barang yang Diminta</label>
+  <input id="jumlahPermintaan" type="number" min="1" step="1" required>
+
+  <label>Keterangan / Tujuan Permintaan</label>
+  <textarea id="keteranganPermintaan" placeholder="Tuliskan tujuan permintaan barang" required></textarea>
+
+  <button type="submit" class="primary" id="simpanPermintaan">KIRIM PERMINTAAN</button>
+  <button type="reset" class="secondary">BERSIHKAN</button>
  </form></div>
- <div class="panel"><h3>RIWAYAT PERMINTAAN BARANG</h3><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Pemohon</th><th>Bagian / Ruang</th><th>Jabatan</th><th>Nama Barang</th><th>Jumlah</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="daftarPermintaan"><tr><td colspan="8">Memuat data...</td></tr></tbody></table></div></div>
+
+ <div class="panel"><h3>RIWAYAT PERMINTAAN BARANG</h3><div class="table-wrap"><table><thead><tr><th>No.</th><th>Tanggal</th><th>Nama Pemohon</th><th>Bagian / Ruang</th><th>Jabatan</th><th>Nama Barang</th><th>Jumlah</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="daftarPermintaan"><tr><td colspan="9">Memuat data...</td></tr></tbody></table></div></div>
 </div>
 
 <div id="otherPage" class="hidden">
@@ -123,12 +142,24 @@ footer{text-align:center;padding:20px;font-size:12px;color:#64748b}
 <script>
 "use strict";
 
-// KONFIGURASI SUPABASE
 const SUPABASE_URL = "https://wcrzuphpxypmzeaigqbt.supabase.co";
 const SUPABASE_KEY = "sb_publishable_jVpX6eX9oIciM3aeKg8jqw_9lo59myK";
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
+
+function tanggalHariIni(){
+ const sekarang=new Date();
+ const tahun=sekarang.getFullYear();
+ const bulan=String(sekarang.getMonth()+1).padStart(2,"0");
+ const hari=String(sekarang.getDate()).padStart(2,"0");
+ return `${tahun}-${bulan}-${hari}`;
+}
+
+function aturTanggalPermintaan(){
+ $("tanggalPermintaan").value=tanggalHariIni();
+}
+
 const pages = {
  home:$("homePage"), barang:$("barangPage"), masuk:$("masukPage"),
  keluar:$("keluarPage"), permintaan:$("permintaanPage"),
@@ -143,9 +174,14 @@ async function showPage(page) {
  if(page === "barang") await loadBarang();
  if(page === "masuk") { await loadPilihanBarang(); await loadRiwayatMasuk(); }
  if(page === "keluar") { await loadPilihanBarangKeluar(); await loadRiwayatKeluar(); }
- if(page === "permintaan") { await loadPilihanBarangPermintaan(); await loadRiwayatPermintaan(); }
+ if(page === "permintaan") {
+  await loadPilihanBarangPermintaan();
+  await loadRiwayatPermintaan();
+  if(!$("tanggalPermintaan").value) aturTanggalPermintaan();
+ }
  window.scrollTo(0,0);
 }
+
 document.addEventListener("click",event => {
  const target = event.target.closest("[data-page]");
  if(!target) return;
@@ -162,16 +198,24 @@ async function checkLogin() {
 
 // DATA BARANG
 let editingId = null;
+
 $("addButton").onclick = () => {
- editingId=null; $("barangForm").reset();
+ editingId=null;
+ $("barangForm").reset();
  $("formTitle").textContent="Tambah Barang";
  $("saveButton").textContent="SIMPAN BARANG";
- $("stock_awal").value=0; $("stock_saat_ini").value=0; $("stok_minimum").value=0;
+ $("stock_awal").value=0;
+ $("stock_saat_ini").value=0;
+ $("stok_minimum").value=0;
  $("formPanel").classList.remove("hidden");
 };
+
 $("cancelButton").onclick = () => {
- $("formPanel").classList.add("hidden"); $("barangForm").reset(); editingId=null;
+ $("formPanel").classList.add("hidden");
+ $("barangForm").reset();
+ editingId=null;
 };
+
 $("barangForm").addEventListener("submit",async event => {
  event.preventDefault();
  const item={
@@ -182,188 +226,535 @@ $("barangForm").addEventListener("submit",async event => {
   stock_saat_ini:Number($("stock_saat_ini").value),
   stok_minimum:Number($("stok_minimum").value)
  };
+
  if(!item.kode_barang || !item.nama_barang || !item.satuan ||
     [item.stock_awal,item.stock_saat_ini,item.stok_minimum].some(v=>!Number.isSafeInteger(v)||v<0)) {
-  alert("Lengkapi data dan pastikan nilai stok berupa bilangan bulat nol atau lebih."); return;
+  alert("Lengkapi data dan pastikan nilai stok berupa bilangan bulat nol atau lebih.");
+  return;
  }
- const btn=$("saveButton"); btn.disabled=true; btn.textContent="MENYIMPAN...";
+
+ const btn=$("saveButton");
+ btn.disabled=true;
+ btn.textContent="MENYIMPAN...";
+
  try {
   const result=editingId!==null
    ? await supabaseClient.from("barang").update(item).eq("id",editingId)
    : await supabaseClient.from("barang").insert([item]);
+
   if(result.error) throw result.error;
+
   alert("Data barang berhasil disimpan.");
-  $("formPanel").classList.add("hidden"); $("barangForm").reset(); editingId=null;
+  $("formPanel").classList.add("hidden");
+  $("barangForm").reset();
+  editingId=null;
   await loadBarang();
- } catch(err) { alert("Gagal menyimpan: "+err.message); }
- finally { btn.disabled=false; btn.textContent="SIMPAN BARANG"; }
+ } catch(err) {
+  alert("Gagal menyimpan: "+err.message);
+ } finally {
+  btn.disabled=false;
+  btn.textContent="SIMPAN BARANG";
+ }
 });
+
 async function loadBarang() {
  const tbody=$("daftarBarang"), status=$("statusBarang");
  tbody.innerHTML='<tr><td colspan="8">Memuat data...</td></tr>';
+
  const {data,error}=await supabaseClient.from("barang").select("*").order("id",{ascending:true});
- if(error) { tbody.innerHTML='<tr><td colspan="8">Gagal memuat data.</td></tr>'; status.textContent=error.message; return; }
+
+ if(error) {
+  tbody.innerHTML='<tr><td colspan="8">Gagal memuat data.</td></tr>';
+  status.textContent=error.message;
+  return;
+ }
+
  tbody.innerHTML="";
- if(!data?.length) { tbody.innerHTML='<tr><td colspan="8">Belum ada barang.</td></tr>'; status.textContent="Belum ada data barang."; return; }
+
+ if(!data?.length) {
+  tbody.innerHTML='<tr><td colspan="8">Belum ada barang.</td></tr>';
+  status.textContent="Belum ada data barang.";
+  return;
+ }
+
  data.forEach((item,index)=>{
   const tr=document.createElement("tr");
+
   [index+1,item.kode_barang,item.nama_barang,item.satuan,item.stock_awal,item.stock_saat_ini,item.stok_minimum]
-   .forEach(value=>{const td=document.createElement("td");td.textContent=value??"";tr.appendChild(td);});
-  const td=document.createElement("td"), edit=document.createElement("button"), del=document.createElement("button");
-  edit.textContent="EDIT";edit.className="primary";edit.onclick=()=>editBarang(item);
-  del.textContent="HAPUS";del.className="danger";del.onclick=()=>deleteBarang(item.id);
-  td.append(edit,del);tr.appendChild(td);tbody.appendChild(tr);
+   .forEach(value=>{
+    const td=document.createElement("td");
+    td.textContent=value??"";
+    tr.appendChild(td);
+   });
+
+  const td=document.createElement("td");
+  const edit=document.createElement("button");
+  const del=document.createElement("button");
+
+  edit.textContent="EDIT";
+  edit.className="primary";
+  edit.onclick=()=>editBarang(item);
+
+  del.textContent="HAPUS";
+  del.className="danger";
+  del.onclick=()=>deleteBarang(item.id);
+
+  td.append(edit,del);
+  tr.appendChild(td);
+  tbody.appendChild(tr);
  });
+
  status.textContent="Jumlah barang: "+data.length;
 }
+
 function editBarang(item) {
- editingId=item.id; $("formTitle").textContent="Edit Barang";
- $("kode_barang").value=item.kode_barang??""; $("nama_barang").value=item.nama_barang??"";
- $("satuan").value=item.satuan??""; $("stock_awal").value=item.stock_awal??0;
- $("stock_saat_ini").value=item.stock_saat_ini??0; $("stok_minimum").value=item.stok_minimum??0;
- $("formPanel").classList.remove("hidden");window.scrollTo(0,0);
+ editingId=item.id;
+ $("formTitle").textContent="Edit Barang";
+ $("kode_barang").value=item.kode_barang??"";
+ $("nama_barang").value=item.nama_barang??"";
+ $("satuan").value=item.satuan??"";
+ $("stock_awal").value=item.stock_awal??0;
+ $("stock_saat_ini").value=item.stock_saat_ini??0;
+ $("stok_minimum").value=item.stok_minimum??0;
+ $("formPanel").classList.remove("hidden");
+ window.scrollTo(0,0);
 }
+
 async function deleteBarang(id) {
  if(!confirm("Yakin ingin menghapus barang ini?")) return;
  const {error}=await supabaseClient.from("barang").delete().eq("id",id);
- if(error) { alert("Gagal menghapus: "+error.message); return; }
- alert("Barang berhasil dihapus."); await loadBarang();
+ if(error) {
+  alert("Gagal menghapus: "+error.message);
+  return;
+ }
+ alert("Barang berhasil dihapus.");
+ await loadBarang();
 }
 
 // UTILITAS PILIHAN BARANG
 async function isiPilihanBarang(selectId) {
- const select=$(selectId);select.innerHTML='<option value="">Memuat barang...</option>';
- const {data,error}=await supabaseClient.from("barang").select("id,kode_barang,nama_barang,satuan").order("nama_barang");
- if(error) { select.innerHTML='<option value="">Gagal memuat barang</option>'; throw error; }
+ const select=$(selectId);
+ select.innerHTML='<option value="">Memuat barang...</option>';
+
+ const {data,error}=await supabaseClient.from("barang")
+  .select("id,kode_barang,nama_barang,satuan")
+  .order("nama_barang");
+
+ if(error) {
+  select.innerHTML='<option value="">Gagal memuat barang</option>';
+  throw error;
+ }
+
  select.innerHTML='<option value="">-- Pilih Nama Barang --</option>';
+
  (data||[]).forEach(item=>{
-  const option=document.createElement("option");option.value=item.id;
+  const option=document.createElement("option");
+  option.value=item.id;
   option.textContent=(item.kode_barang||"")+" - "+item.nama_barang+" ("+(item.satuan||"")+")";
   select.appendChild(option);
  });
 }
-async function loadPilihanBarang(){try{await isiPilihanBarang("pilihBarang");}catch(e){$("statusMasuk").textContent=e.message;}}
-async function loadPilihanBarangPermintaan(){try{await isiPilihanBarang("pilihBarangPermintaan");}catch(e){$("statusPermintaan").textContent=e.message;}}
-async function loadPilihanBarangKeluar() {
- const select=$("pilihBarangKeluar");select.innerHTML='<option value="">Memuat barang...</option>';$("stokTersedia").value="";
- const {data,error}=await supabaseClient.from("barang").select("id,kode_barang,nama_barang,satuan,stock_saat_ini").order("nama_barang");
- if(error){select.innerHTML='<option value="">Gagal memuat barang</option>';$("statusKeluar").textContent=error.message;return;}
- select.innerHTML='<option value="">-- Pilih Barang --</option>';
- (data||[]).forEach(item=>{const op=document.createElement("option");op.value=item.id;op.textContent=(item.kode_barang||"")+" - "+item.nama_barang;op.dataset.stok=item.stock_saat_ini??0;select.appendChild(op);});
+
+async function loadPilihanBarang(){
+ try {
+  await isiPilihanBarang("pilihBarang");
+ } catch(e) {
+  $("statusMasuk").textContent=e.message;
+ }
 }
+
+async function loadPilihanBarangPermintaan(){
+ try {
+  await isiPilihanBarang("pilihBarangPermintaan");
+ } catch(e) {
+  $("statusPermintaan").textContent=e.message;
+ }
+}
+
+async function loadPilihanBarangKeluar() {
+ const select=$("pilihBarangKeluar");
+ select.innerHTML='<option value="">Memuat barang...</option>';
+ $("stokTersedia").value="";
+
+ const {data,error}=await supabaseClient.from("barang")
+  .select("id,kode_barang,nama_barang,satuan,stock_saat_ini")
+  .order("nama_barang");
+
+ if(error) {
+  select.innerHTML='<option value="">Gagal memuat barang</option>';
+  $("statusKeluar").textContent=error.message;
+  return;
+ }
+
+ select.innerHTML='<option value="">-- Pilih Barang --</option>';
+
+ (data||[]).forEach(item=>{
+  const op=document.createElement("option");
+  op.value=item.id;
+  op.textContent=(item.kode_barang||"")+" - "+item.nama_barang;
+  op.dataset.stok=item.stock_saat_ini??0;
+  select.appendChild(op);
+ });
+}
+
 $("pilihBarangKeluar").addEventListener("change",function(){
- const op=this.options[this.selectedIndex];$("stokTersedia").value=op?.dataset?.stok??"";
+ const op=this.options[this.selectedIndex];
+ $("stokTersedia").value=op?.dataset?.stok??"";
 });
 
 // BARANG MASUK
 $("masukForm").addEventListener("submit",async function(event){
  event.preventDefault();
- const barangId=Number($("pilihBarang").value), jumlah=Number($("jumlahMasuk").value), keterangan=$("keteranganMasuk").value.trim();
- if(!Number.isSafeInteger(barangId)||barangId<=0||!Number.isSafeInteger(jumlah)||jumlah<=0||!keterangan){alert("Periksa kembali data barang masuk.");return;}
- const btn=$("simpanMasuk");btn.disabled=true;btn.textContent="MENYIMPAN...";
- let stokLama=null, stokSudahDiubah=false;
- try{
-  const {data:barang,error}=await supabaseClient.from("barang").select("id,stock_saat_ini").eq("id",barangId).single();
-  if(error)throw error;stokLama=Number(barang.stock_saat_ini);
-  if(!Number.isSafeInteger(stokLama)||stokLama<0)throw new Error("Data stok lama tidak valid.");
-  const stokBaru=stokLama+jumlah;if(!Number.isSafeInteger(stokBaru))throw new Error("Jumlah stok terlalu besar.");
-  const {data:updateData,error:updateError}=await supabaseClient.from("barang").update({stock_saat_ini:stokBaru}).eq("id",barangId).select("id");
-  if(updateError)throw updateError;if(!updateData?.length)throw new Error("Stok tidak berhasil diperbarui. Periksa izin database.");
-  stokSudahDiubah=true;
-  const {error:insertError}=await supabaseClient.from("barang_masuk").insert([{barang_id:barangId,jumlah,keterangan}]);
-  if(insertError)throw insertError;
-  alert("Barang masuk berhasil disimpan!\nStok lama: "+stokLama+"\nJumlah masuk: "+jumlah+"\nStok sekarang: "+stokBaru);
-  this.reset();$("statusMasuk").textContent="Transaksi berhasil disimpan.";await loadRiwayatMasuk();
- }catch(err){
-  if(stokSudahDiubah){const {error:rollback}=await supabaseClient.from("barang").update({stock_saat_ini:stokLama}).eq("id",barangId);
-   alert(rollback?"Transaksi gagal dan stok perlu diperiksa manual: "+rollback.message:"Transaksi gagal. Stok lama telah dikembalikan.\n"+err.message);
-  }else alert("Transaksi gagal: "+err.message);
- }finally{btn.disabled=false;btn.textContent="SIMPAN BARANG MASUK";}
-});
-async function loadRiwayatMasuk(){
- const tbody=$("daftarMasuk");tbody.innerHTML='<tr><td colspan="5">Memuat riwayat...</td></tr>';
- const {data,error}=await supabaseClient.from("barang_masuk").select("*").order("id",{ascending:false});
- if(error){tbody.innerHTML='<tr><td colspan="5">Gagal memuat riwayat.</td></tr>';$("statusMasuk").textContent=error.message;return;}
- if(!data?.length){tbody.innerHTML='<tr><td colspan="5">Belum ada transaksi.</td></tr>';return;}
- const {data:items,error:errBarang}=await supabaseClient.from("barang").select("id,nama_barang");
- if(errBarang){tbody.innerHTML='<tr><td colspan="5">Gagal memuat nama barang.</td></tr>';return;}
- const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
- tbody.innerHTML="";data.forEach((x,i)=>{const tr=document.createElement("tr");
-  [i+1,x.id,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});tbody.appendChild(tr);});
-}
 
-// BARANG KELUAR (menggunakan fungsi database/RPC yang sudah dipakai aplikasi)
-$("keluarForm").addEventListener("submit",async function(event){
- event.preventDefault();
- const barangId=Number($("pilihBarangKeluar").value),jumlah=Number($("jumlahKeluar").value),keterangan=$("keteranganKeluar").value.trim(),btn=$("simpanKeluar");
- if(!barangId){alert("Silakan pilih barang terlebih dahulu.");return;}
- if(!Number.isSafeInteger(jumlah)||jumlah<=0){alert("Jumlah barang keluar harus lebih dari nol.");return;}
- if(!keterangan){alert("Keterangan wajib diisi.");return;}
- btn.disabled=true;btn.textContent="MENYIMPAN...";
- try{
-  const {data,error}=await supabaseClient.rpc("proses_barang_keluar",{p_barang_id:barangId,p_jumlah:jumlah,p_keterangan:keterangan});
-  if(error)throw error;
-  if(!data||data.stok_lama===undefined||data.jumlah_keluar===undefined||data.stok_baru===undefined)throw new Error("Format hasil transaksi tidak sesuai.");
-  alert("Barang keluar berhasil disimpan.\nStok sebelumnya: "+data.stok_lama+"\nJumlah keluar: "+data.jumlah_keluar+"\nSisa stok: "+data.stok_baru);
-  this.reset();$("stokTersedia").value="";$("statusKeluar").textContent="Transaksi berhasil disimpan.";
-  await loadPilihanBarangKeluar();await loadRiwayatKeluar();
- }catch(err){alert("Barang keluar gagal disimpan: "+err.message);}
- finally{btn.disabled=false;btn.textContent="SIMPAN BARANG KELUAR";}
+ const barangId=Number($("pilihBarang").value);
+ const jumlah=Number($("jumlahMasuk").value);
+ const keterangan=$("keteranganMasuk").value.trim();
+
+ if(!Number.isSafeInteger(barangId)||barangId<=0||
+    !Number.isSafeInteger(jumlah)||jumlah<=0||!keterangan) {
+  alert("Periksa kembali data barang masuk.");
+  return;
+ }
+
+ const btn=$("simpanMasuk");
+ btn.disabled=true;
+ btn.textContent="MENYIMPAN...";
+
+ let stokLama=null, stokSudahDiubah=false;
+
+ try {
+  const {data:barang,error}=await supabaseClient.from("barang")
+   .select("id,stock_saat_ini").eq("id",barangId).single();
+
+  if(error) throw error;
+
+  stokLama=Number(barang.stock_saat_ini);
+
+  if(!Number.isSafeInteger(stokLama)||stokLama<0)
+   throw new Error("Data stok lama tidak valid.");
+
+  const stokBaru=stokLama+jumlah;
+
+  if(!Number.isSafeInteger(stokBaru))
+   throw new Error("Jumlah stok terlalu besar.");
+
+  const {data:updateData,error:updateError}=await supabaseClient.from("barang")
+   .update({stock_saat_ini:stokBaru}).eq("id",barangId).select("id");
+
+  if(updateError) throw updateError;
+  if(!updateData?.length)
+   throw new Error("Stok tidak berhasil diperbarui. Periksa izin database.");
+
+  stokSudahDiubah=true;
+
+  const {error:insertError}=await supabaseClient.from("barang_masuk")
+   .insert([{barang_id:barangId,jumlah,keterangan}]);
+
+  if(insertError) throw insertError;
+
+  alert("Barang masuk berhasil disimpan!\nStok lama: "+stokLama+
+   "\nJumlah masuk: "+jumlah+"\nStok sekarang: "+stokBaru);
+
+  this.reset();
+  $("statusMasuk").textContent="Transaksi berhasil disimpan.";
+  await loadRiwayatMasuk();
+
+ } catch(err) {
+  if(stokSudahDiubah) {
+   const {error:rollback}=await supabaseClient.from("barang")
+    .update({stock_saat_ini:stokLama}).eq("id",barangId);
+
+   alert(rollback
+    ? "Transaksi gagal dan stok perlu diperiksa manual: "+rollback.message
+    : "Transaksi gagal. Stok lama telah dikembalikan.\n"+err.message);
+  } else {
+   alert("Transaksi gagal: "+err.message);
+  }
+ } finally {
+  btn.disabled=false;
+  btn.textContent="SIMPAN BARANG MASUK";
+ }
 });
-async function loadRiwayatKeluar(){
- const tbody=$("daftarKeluar");tbody.innerHTML='<tr><td colspan="6">Memuat riwayat...</td></tr>';
- const {data,error}=await supabaseClient.from("barang_keluar").select("*").order("id",{ascending:false});
- if(error){tbody.innerHTML='<tr><td colspan="6">Gagal memuat riwayat.</td></tr>';$("statusKeluar").textContent=error.message;return;}
- const {data:items,error:errBarang}=await supabaseClient.from("barang").select("id,nama_barang");
- if(errBarang){tbody.innerHTML='<tr><td colspan="6">Gagal memuat nama barang.</td></tr>';return;}
+
+async function loadRiwayatMasuk(){
+ const tbody=$("daftarMasuk");
+ tbody.innerHTML='<tr><td colspan="5">Memuat riwayat...</td></tr>';
+
+ const {data,error}=await supabaseClient.from("barang_masuk")
+  .select("*").order("id",{ascending:false});
+
+ if(error) {
+  tbody.innerHTML='<tr><td colspan="5">Gagal memuat riwayat.</td></tr>';
+  $("statusMasuk").textContent=error.message;
+  return;
+ }
+
+ if(!data?.length) {
+  tbody.innerHTML='<tr><td colspan="5">Belum ada transaksi.</td></tr>';
+  return;
+ }
+
+ const {data:items,error:errBarang}=await supabaseClient.from("barang")
+  .select("id,nama_barang");
+
+ if(errBarang) {
+  tbody.innerHTML='<tr><td colspan="5">Gagal memuat nama barang.</td></tr>';
+  return;
+ }
+
  const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
  tbody.innerHTML="";
- if(!data?.length){tbody.innerHTML='<tr><td colspan="6">Belum ada transaksi barang keluar.</td></tr>';return;}
- data.forEach((x,i)=>{const tr=document.createElement("tr");
-  [i+1,x.id,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan,x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"-"]
-   .forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});tbody.appendChild(tr);});
+
+ data.forEach((x,i)=>{
+  const tr=document.createElement("tr");
+  [i+1,x.id,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan]
+   .forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=v??"";
+    tr.appendChild(td);
+   });
+  tbody.appendChild(tr);
+ });
+}
+
+// BARANG KELUAR
+$("keluarForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+
+ const barangId=Number($("pilihBarangKeluar").value);
+ const jumlah=Number($("jumlahKeluar").value);
+ const keterangan=$("keteranganKeluar").value.trim();
+ const btn=$("simpanKeluar");
+
+ if(!barangId) {
+  alert("Silakan pilih barang terlebih dahulu.");
+  return;
+ }
+ if(!Number.isSafeInteger(jumlah)||jumlah<=0) {
+  alert("Jumlah barang keluar harus lebih dari nol.");
+  return;
+ }
+ if(!keterangan) {
+  alert("Keterangan wajib diisi.");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="MENYIMPAN...";
+
+ try {
+  const {data,error}=await supabaseClient.rpc("proses_barang_keluar",{
+   p_barang_id:barangId,
+   p_jumlah:jumlah,
+   p_keterangan:keterangan
+  });
+
+  if(error) throw error;
+
+  if(!data||data.stok_lama===undefined||
+     data.jumlah_keluar===undefined||data.stok_baru===undefined) {
+   throw new Error("Format hasil transaksi tidak sesuai.");
+  }
+
+  alert("Barang keluar berhasil disimpan.\nStok sebelumnya: "+data.stok_lama+
+   "\nJumlah keluar: "+data.jumlah_keluar+"\nSisa stok: "+data.stok_baru);
+
+  this.reset();
+  $("stokTersedia").value="";
+  $("statusKeluar").textContent="Transaksi berhasil disimpan.";
+
+  await loadPilihanBarangKeluar();
+  await loadRiwayatKeluar();
+
+ } catch(err) {
+  alert("Barang keluar gagal disimpan: "+err.message);
+ } finally {
+  btn.disabled=false;
+  btn.textContent="SIMPAN BARANG KELUAR";
+ }
+});
+
+async function loadRiwayatKeluar(){
+ const tbody=$("daftarKeluar");
+ tbody.innerHTML='<tr><td colspan="6">Memuat riwayat...</td></tr>';
+
+ const {data,error}=await supabaseClient.from("barang_keluar")
+  .select("*").order("id",{ascending:false});
+
+ if(error) {
+  tbody.innerHTML='<tr><td colspan="6">Gagal memuat riwayat.</td></tr>';
+  $("statusKeluar").textContent=error.message;
+  return;
+ }
+
+ const {data:items,error:errBarang}=await supabaseClient.from("barang")
+  .select("id,nama_barang");
+
+ if(errBarang) {
+  tbody.innerHTML='<tr><td colspan="6">Gagal memuat nama barang.</td></tr>';
+  return;
+ }
+
+ const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
+ tbody.innerHTML="";
+
+ if(!data?.length) {
+  tbody.innerHTML='<tr><td colspan="6">Belum ada transaksi barang keluar.</td></tr>';
+  return;
+ }
+
+ data.forEach((x,i)=>{
+  const tr=document.createElement("tr");
+  [i+1,x.id,names[String(x.barang_id)]||"Barang tidak ditemukan",
+   x.jumlah,x.keterangan,
+   x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"-"]
+   .forEach(v=>{
+    const td=document.createElement("td");
+    td.textContent=v??"";
+    tr.appendChild(td);
+   });
+  tbody.appendChild(tr);
+ });
 }
 
 // PERMINTAAN BARANG
+$("permintaanForm").addEventListener("reset",function(){
+ setTimeout(aturTanggalPermintaan,0);
+});
+
 $("permintaanForm").addEventListener("submit",async function(event){
  event.preventDefault();
- const barangId=Number($("pilihBarangPermintaan").value),jumlah=Number($("jumlahPermintaan").value);
- const payload={nama_pemohon:$("namaPemohon").value.trim(),bagian_ruang:$("bagianRuang").value.trim(),jabatan:$("jabatanPemohon").value.trim(),barang_id:barangId,jumlah,keterangan:$("keteranganPermintaan").value.trim(),status:"menunggu"};
- if(!payload.nama_pemohon||!payload.bagian_ruang||!payload.jabatan||!payload.keterangan||!Number.isSafeInteger(barangId)||barangId<=0||!Number.isSafeInteger(jumlah)||jumlah<=0){alert("Lengkapi data permintaan dengan benar.");return;}
- const btn=$("simpanPermintaan");btn.disabled=true;btn.textContent="MENGIRIM...";
- try{const {error}=await supabaseClient.from("permintaan").insert([payload]);if(error)throw error;
-  alert("Permintaan barang berhasil dikirim.");this.reset();$("statusPermintaan").textContent="Permintaan berhasil dikirim dan menunggu proses.";await loadRiwayatPermintaan();
- }catch(err){alert("Permintaan gagal dikirim: "+err.message);}
- finally{btn.disabled=false;btn.textContent="KIRIM PERMINTAAN";}
+
+ const barangId=Number($("pilihBarangPermintaan").value);
+ const jumlah=Number($("jumlahPermintaan").value);
+ const tanggal=$("tanggalPermintaan").value;
+
+ const payload={
+  nama_pemohon:$("namaPemohon").value.trim(),
+  bagian_ruang:$("bagianRuang").value.trim(),
+  jabatan:$("jabatanPemohon").value.trim(),
+  tanggal_permintaan:tanggal,
+  barang_id:barangId,
+  jumlah:jumlah,
+  keterangan:$("keteranganPermintaan").value.trim(),
+  status:"menunggu"
+ };
+
+ if(!payload.nama_pemohon||!payload.bagian_ruang||!payload.jabatan||
+    !payload.tanggal_permintaan||!payload.keterangan||
+    !Number.isSafeInteger(barangId)||barangId<=0||
+    !Number.isSafeInteger(jumlah)||jumlah<=0) {
+  alert("Lengkapi data permintaan dengan benar.");
+  return;
+ }
+
+ const btn=$("simpanPermintaan");
+ btn.disabled=true;
+ btn.textContent="MENGIRIM...";
+
+ try {
+  const {error}=await supabaseClient.from("permintaan").insert([payload]);
+  if(error) throw error;
+
+  alert("Permintaan barang berhasil dikirim.");
+  this.reset();
+  $("statusPermintaan").textContent="Permintaan berhasil dikirim dan menunggu proses.";
+  await loadRiwayatPermintaan();
+
+ } catch(err) {
+  alert("Permintaan gagal dikirim: "+err.message);
+ } finally {
+  btn.disabled=false;
+  btn.textContent="KIRIM PERMINTAAN";
+ }
 });
+
 async function loadRiwayatPermintaan(){
- const tbody=$("daftarPermintaan");tbody.innerHTML='<tr><td colspan="8">Memuat data...</td></tr>';
- const {data,error}=await supabaseClient.from("permintaan").select("*").order("id",{ascending:false});
- if(error){tbody.innerHTML='<tr><td colspan="8">Gagal memuat data.</td></tr>';$("statusPermintaan").textContent=error.message;return;}
- if(!data?.length){tbody.innerHTML='<tr><td colspan="8">Belum ada permintaan.</td></tr>';return;}
- const {data:items,error:errBarang}=await supabaseClient.from("barang").select("id,nama_barang");
- if(errBarang){tbody.innerHTML='<tr><td colspan="8">Gagal memuat nama barang.</td></tr>';return;}
+ const tbody=$("daftarPermintaan");
+ tbody.innerHTML='<tr><td colspan="9">Memuat data...</td></tr>';
+
+ const {data,error}=await supabaseClient.from("permintaan")
+  .select("*").order("id",{ascending:false});
+
+ if(error) {
+  tbody.innerHTML='<tr><td colspan="9">Gagal memuat data.</td></tr>';
+  $("statusPermintaan").textContent=error.message;
+  return;
+ }
+
+ if(!data?.length) {
+  tbody.innerHTML='<tr><td colspan="9">Belum ada permintaan.</td></tr>';
+  return;
+ }
+
+ const {data:items,error:errBarang}=await supabaseClient.from("barang")
+  .select("id,nama_barang");
+
+ if(errBarang) {
+  tbody.innerHTML='<tr><td colspan="9">Gagal memuat nama barang.</td></tr>';
+  return;
+ }
+
  const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
- tbody.innerHTML="";data.forEach((x,i)=>{const tr=document.createElement("tr");
-  [i+1,x.nama_pemohon,x.bagian_ruang,x.jabatan,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan,x.status]
-   .forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});tbody.appendChild(tr);});
+ tbody.innerHTML="";
+
+ data.forEach((x,i)=>{
+  const tr=document.createElement("tr");
+  [
+   i+1,
+   x.tanggal_permintaan||"-",
+   x.nama_pemohon,
+   x.bagian_ruang,
+   x.jabatan,
+   names[String(x.barang_id)]||"Barang tidak ditemukan",
+   x.jumlah,
+   x.keterangan,
+   x.status
+  ].forEach(v=>{
+   const td=document.createElement("td");
+   td.textContent=v??"";
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
 }
 
 // LAPORAN STOK OPNAME
 let dataLaporan=[];
 let periodeAktif={mulai:"",akhir:""};
+
 function tanggalISOPlusOne(iso){
- const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+1);
+ const d=new Date(iso+"T00:00:00");
+ d.setDate(d.getDate()+1);
  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
+
 $("tampilkanLaporan").addEventListener("click",async function(){
- const mulai=$("tanggalMulai").value,akhir=$("tanggalAkhir").value,status=$("statusLaporan"),hasil=$("hasilLaporan"),tbody=$("daftarLaporan"),btn=this;
- if(!mulai||!akhir){alert("Pilih tanggal mulai dan tanggal akhir.");return;}
- if(mulai>akhir){alert("Tanggal mulai tidak boleh melebihi tanggal akhir.");return;}
- btn.disabled=true;btn.textContent="MEMUAT LAPORAN...";status.textContent="";hasil.classList.add("hidden");
- try{
-  // Batas waktu menggunakan WIB (UTC+7), tanggal akhir dibuat eksklusif.
-  const awal=mulai+"T00:00:00+07:00",batas=tanggalISOPlusOne(akhir)+"T00:00:00+07:00";
+ const mulai=$("tanggalMulai").value;
+ const akhir=$("tanggalAkhir").value;
+ const status=$("statusLaporan");
+ const hasil=$("hasilLaporan");
+ const tbody=$("daftarLaporan");
+ const btn=this;
+
+ if(!mulai||!akhir) {
+  alert("Pilih tanggal mulai dan tanggal akhir.");
+  return;
+ }
+ if(mulai>akhir) {
+  alert("Tanggal mulai tidak boleh melebihi tanggal akhir.");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="MEMUAT LAPORAN...";
+ status.textContent="";
+ hasil.classList.add("hidden");
+
+ try {
+  const awal=mulai+"T00:00:00+07:00";
+  const batas=tanggalISOPlusOne(akhir)+"T00:00:00+07:00";
+
   const [br,mr,kr,ms,ks]=await Promise.all([
    supabaseClient.from("barang").select("id,kode_barang,nama_barang,satuan,stock_awal,stock_saat_ini,stok_minimum").order("id",{ascending:true}),
    supabaseClient.from("barang_masuk").select("barang_id,jumlah,created_at").gte("created_at",awal).lt("created_at",batas),
@@ -371,34 +762,98 @@ $("tampilkanLaporan").addEventListener("click",async function(){
    supabaseClient.from("barang_masuk").select("barang_id,jumlah,created_at").gte("created_at",batas),
    supabaseClient.from("barang_keluar").select("barang_id,jumlah,created_at").gte("created_at",batas)
   ]);
-  if(br.error)throw br.error;if(mr.error)throw mr.error;if(kr.error)throw kr.error;
-  if(ms.error)throw ms.error;if(ks.error)throw ks.error;
+
+  if(br.error) throw br.error;
+  if(mr.error) throw mr.error;
+  if(kr.error) throw kr.error;
+  if(ms.error) throw ms.error;
+  if(ks.error) throw ks.error;
+
   const totalMasuk={},totalKeluar={},masukSesudah={},keluarSesudah={};
-  (mr.data||[]).forEach(x=>{const id=String(x.barang_id);totalMasuk[id]=(totalMasuk[id]||0)+Number(x.jumlah||0);});
-  (kr.data||[]).forEach(x=>{const id=String(x.barang_id);totalKeluar[id]=(totalKeluar[id]||0)+Number(x.jumlah||0);});
-  (ms.data||[]).forEach(x=>{const id=String(x.barang_id);masukSesudah[id]=(masukSesudah[id]||0)+Number(x.jumlah||0);});
-  (ks.data||[]).forEach(x=>{const id=String(x.barang_id);keluarSesudah[id]=(keluarSesudah[id]||0)+Number(x.jumlah||0);});
-  dataLaporan=(br.data||[]).map(x=>{
-   const id=String(x.id),masuk=totalMasuk[id]||0,keluar=totalKeluar[id]||0;
-   const stokAkhir=(Number(x.stock_saat_ini)||0)-(masukSesudah[id]||0)+(keluarSesudah[id]||0);
-   const stokAwalPeriode=stokAkhir-masuk+keluar,minimum=Number(x.stok_minimum)||0;
-   return {kode:x.kode_barang||"",nama:x.nama_barang||"",satuan:x.satuan||"",stokAwal:stokAwalPeriode,masuk,keluar,stokAkhir,minimum,status:stokAkhir<=minimum?"MENIPIS":"AMAN"};
+
+  (mr.data||[]).forEach(x=>{
+   const id=String(x.barang_id);
+   totalMasuk[id]=(totalMasuk[id]||0)+Number(x.jumlah||0);
   });
+
+  (kr.data||[]).forEach(x=>{
+   const id=String(x.barang_id);
+   totalKeluar[id]=(totalKeluar[id]||0)+Number(x.jumlah||0);
+  });
+
+  (ms.data||[]).forEach(x=>{
+   const id=String(x.barang_id);
+   masukSesudah[id]=(masukSesudah[id]||0)+Number(x.jumlah||0);
+  });
+
+  (ks.data||[]).forEach(x=>{
+   const id=String(x.barang_id);
+   keluarSesudah[id]=(keluarSesudah[id]||0)+Number(x.jumlah||0);
+  });
+
+  dataLaporan=(br.data||[]).map(x=>{
+   const id=String(x.id);
+   const masuk=totalMasuk[id]||0;
+   const keluar=totalKeluar[id]||0;
+   const stokAkhir=(Number(x.stock_saat_ini)||0)-(masukSesudah[id]||0)+(keluarSesudah[id]||0);
+   const stokAwalPeriode=stokAkhir-masuk+keluar;
+   const minimum=Number(x.stok_minimum)||0;
+
+   return {
+    kode:x.kode_barang||"",
+    nama:x.nama_barang||"",
+    satuan:x.satuan||"",
+    stokAwal:stokAwalPeriode,
+    masuk,
+    keluar,
+    stokAkhir,
+    minimum,
+    status:stokAkhir<=minimum?"MENIPIS":"AMAN"
+   };
+  });
+
   tbody.innerHTML="";
-  if(!dataLaporan.length)tbody.innerHTML='<tr><td colspan="10">Belum ada data barang.</td></tr>';
-  dataLaporan.forEach((x,i)=>{const tr=document.createElement("tr");
-   [i+1,x.kode,x.nama,x.satuan,x.stokAwal,x.masuk,x.keluar,x.stokAkhir,x.minimum,x.status].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});tbody.appendChild(tr);});
-  periodeAktif={mulai,akhir};$("periodeLaporan").textContent="Periode: "+mulai+" sampai "+akhir;
-  hasil.classList.remove("hidden");status.textContent="Laporan berhasil dibuat. Jumlah barang: "+dataLaporan.length;
+
+  if(!dataLaporan.length)
+   tbody.innerHTML='<tr><td colspan="10">Belum ada data barang.</td></tr>';
+
+  dataLaporan.forEach((x,i)=>{
+   const tr=document.createElement("tr");
+   [i+1,x.kode,x.nama,x.satuan,x.stokAwal,x.masuk,x.keluar,x.stokAkhir,x.minimum,x.status]
+    .forEach(v=>{
+     const td=document.createElement("td");
+     td.textContent=v;
+     tr.appendChild(td);
+    });
+   tbody.appendChild(tr);
+  });
+
+  periodeAktif={mulai,akhir};
+  $("periodeLaporan").textContent="Periode: "+mulai+" sampai "+akhir;
+  hasil.classList.remove("hidden");
+  status.textContent="Laporan berhasil dibuat. Jumlah barang: "+dataLaporan.length;
   hasil.scrollIntoView({behavior:"smooth",block:"start"});
- }catch(err){status.textContent="Gagal membuat laporan: "+err.message;alert("Gagal membuat laporan: "+err.message);}
- finally{btn.disabled=false;btn.textContent="TAMPILKAN LAPORAN";}
+
+ } catch(err) {
+  status.textContent="Gagal membuat laporan: "+err.message;
+  alert("Gagal membuat laporan: "+err.message);
+ } finally {
+  btn.disabled=false;
+  btn.textContent="TAMPILKAN LAPORAN";
+ }
 });
 
 // EKSPOR EXCEL
 $("cetakExcel").onclick=function(){
- if(!dataLaporan.length){alert("Tampilkan laporan terlebih dahulu.");return;}
- if(typeof XLSX==="undefined"){alert("Komponen Excel belum berhasil dimuat. Periksa koneksi internet.");return;}
+ if(!dataLaporan.length) {
+  alert("Tampilkan laporan terlebih dahulu.");
+  return;
+ }
+ if(typeof XLSX==="undefined") {
+  alert("Komponen Excel belum berhasil dimuat. Periksa koneksi internet.");
+  return;
+ }
+
  const rows=[
   ["MAHKAMAH SYAR'IYAH LHOKSUKON"],
   ["LAPORAN STOK OPNAME FISIK"],
@@ -407,60 +862,129 @@ $("cetakExcel").onclick=function(){
   ["No.","Kode Barang","Nama Barang","Satuan","Stok Awal Periode","Barang Masuk","Barang Keluar","Stok Akhir","Stok Minimum","Status"],
   ...dataLaporan.map((x,i)=>[i+1,x.kode,x.nama,x.satuan,x.stokAwal,x.masuk,x.keluar,x.stokAkhir,x.minimum,x.status])
  ];
+
  const ws=XLSX.utils.aoa_to_sheet(rows);
- ws["!cols"]=[{wch:7},{wch:17},{wch:28},{wch:12},{wch:19},{wch:15},{wch:15},{wch:14},{wch:15},{wch:13}];
- ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}},{s:{r:2,c:0},e:{r:2,c:9}}];
- const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Laporan Stok");
+ ws["!cols"]=[
+  {wch:7},{wch:17},{wch:28},{wch:12},{wch:19},
+  {wch:15},{wch:15},{wch:14},{wch:15},{wch:13}
+ ];
+ ws["!merges"]=[
+  {s:{r:0,c:0},e:{r:0,c:9}},
+  {s:{r:1,c:0},e:{r:1,c:9}},
+  {s:{r:2,c:0},e:{r:2,c:9}}
+ ];
+
+ const wb=XLSX.utils.book_new();
+ XLSX.utils.book_append_sheet(wb,ws,"Laporan Stok");
  XLSX.writeFile(wb,"Laporan_Stok_Opname_"+periodeAktif.mulai+"_"+periodeAktif.akhir+".xlsx");
 };
 
 // EKSPOR PDF
 $("cetakPDF").onclick=function(){
- if(!dataLaporan.length){alert("Tampilkan laporan terlebih dahulu.");return;}
- if(!window.jspdf?.jsPDF){alert("Komponen PDF belum berhasil dimuat. Periksa koneksi internet.");return;}
- const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+ if(!dataLaporan.length) {
+  alert("Tampilkan laporan terlebih dahulu.");
+  return;
+ }
+ if(!window.jspdf?.jsPDF) {
+  alert("Komponen PDF belum berhasil dimuat. Periksa koneksi internet.");
+  return;
+ }
+
+ const {jsPDF}=window.jspdf;
+ const doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
  const mulai=periodeAktif.mulai,akhir=periodeAktif.akhir;
  const cols=["No","Kode","Nama Barang","Satuan","Stok Awal","Masuk","Keluar","Stok Akhir","Stok Minimum","Status"];
- const widths=[9,22,48,18,23,20,20,23,25,20],left=8,tableWidth=widths.reduce((a,b)=>a+b,0);
+ const widths=[9,22,48,18,23,20,20,23,25,20];
+ const left=8;
  let y=37;
+
  function heading(){
-  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("MAHKAMAH SYAR'IYAH LHOKSUKON",148.5,12,{align:"center"});
-  doc.setFontSize(11);doc.text("LAPORAN STOK OPNAME FISIK",148.5,19,{align:"center"});
-  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Periode: "+mulai+" s.d. "+akhir,148.5,25,{align:"center"});
-  y=31;doc.setFont("helvetica","bold");doc.setFontSize(7);
-  let x=left;cols.forEach((c,i)=>{doc.rect(x,y,widths[i],8);doc.text(c,x+widths[i]/2,y+5.2,{align:"center"});x+=widths[i];});
-  y+=8;doc.setFont("helvetica","normal");
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(13);
+  doc.text("MAHKAMAH SYAR'IYAH LHOKSUKON",148.5,12,{align:"center"});
+  doc.setFontSize(11);
+  doc.text("LAPORAN STOK OPNAME FISIK",148.5,19,{align:"center"});
+  doc.setFont("helvetica","normal");
+  doc.setFontSize(9);
+  doc.text("Periode: "+mulai+" s.d. "+akhir,148.5,25,{align:"center"});
+
+  y=31;
+  doc.setFont("helvetica","bold");
+  doc.setFontSize(7);
+
+  let x=left;
+  cols.forEach((c,i)=>{
+   doc.rect(x,y,widths[i],8);
+   doc.text(c,x+widths[i]/2,y+5.2,{align:"center"});
+   x+=widths[i];
+  });
+
+  y+=8;
+  doc.setFont("helvetica","normal");
  }
+
  heading();
+
  dataLaporan.forEach((r,i)=>{
-  if(y>190){doc.addPage();heading();}
+  if(y>190) {
+   doc.addPage();
+   heading();
+  }
+
   const vals=[i+1,r.kode,r.nama,r.satuan,r.stokAwal,r.masuk,r.keluar,r.stokAkhir,r.minimum,r.status];
-  let x=left;doc.setFontSize(7);
+  let x=left;
+  doc.setFontSize(7);
+
   vals.forEach((v,j)=>{
    doc.rect(x,y,widths[j],7);
    let txt=String(v??"");
-   const maxChars=j===2?29:(j===1?14:12);if(txt.length>maxChars)txt=txt.slice(0,maxChars-2)+"..";
-   doc.text(txt,x+1,y+4.7);x+=widths[j];
+   const maxChars=j===2?29:(j===1?14:12);
+   if(txt.length>maxChars) txt=txt.slice(0,maxChars-2)+"..";
+   doc.text(txt,x+1,y+4.7);
+   x+=widths[j];
   });
+
   y+=7;
  });
+
  const pagesCount=doc.internal.getNumberOfPages();
- for(let p=1;p<=pagesCount;p++){doc.setPage(p);doc.setFontSize(8);doc.text("Halaman "+p+" dari "+pagesCount,289,204,{align:"right"});}
+
+ for(let p=1;p<=pagesCount;p++) {
+  doc.setPage(p);
+  doc.setFontSize(8);
+  doc.text("Halaman "+p+" dari "+pagesCount,289,204,{align:"right"});
+ }
+
  doc.save("Laporan_Stok_Opname_"+mulai+"_"+akhir+".pdf");
 };
 
 // LOGOUT
 $("logoutButton").onclick=async function(){
- if(!confirm("Apakah Anda yakin ingin logout?"))return;
- const btn=this;btn.disabled=true;
- try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;window.location.href="index.html";}
- catch(err){alert("Logout gagal: "+err.message);btn.disabled=false;}
+ if(!confirm("Apakah Anda yakin ingin logout?")) return;
+
+ const btn=this;
+ btn.disabled=true;
+
+ try {
+  const {error}=await supabaseClient.auth.signOut();
+  if(error) throw error;
+  window.location.href="index.html";
+ } catch(err) {
+  alert("Logout gagal: "+err.message);
+  btn.disabled=false;
+ }
 };
 
 // MULAI APLIKASI
 (async function initApp(){
- try{const ok=await checkLogin();if(!ok)return;await showPage("home");}
- catch(err){alert("Aplikasi gagal dimulai: "+err.message);}
+ try {
+  const ok=await checkLogin();
+  if(!ok) return;
+  aturTanggalPermintaan();
+  await showPage("home");
+ } catch(err) {
+  alert("Aplikasi gagal dimulai: "+err.message);
+ }
 })();
 </script>
 </body>
