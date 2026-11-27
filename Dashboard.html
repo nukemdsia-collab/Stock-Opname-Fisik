@@ -4,2011 +4,464 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>STOCK OPNAME FISIK</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
-
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *{box-sizing:border-box}
-
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f5f9;
-  color:#1e293b;
-}
-
-header{
-  background:#123b60;
-  color:white;
-  padding:20px;
-}
-
+body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
+header{background:#123b60;color:white;padding:20px}
 header h2{margin:0 0 5px}
-
-.container{
-  padding:20px;
-  max-width:1100px;
-  margin:auto;
-}
-
-.welcome,.panel{
-  background:white;
-  padding:20px;
-  border-radius:10px;
-  margin-bottom:20px;
-  box-shadow:0 2px 8px #0001;
-}
-
+.container{padding:20px;max-width:1100px;margin:auto}
+.welcome,.panel{background:white;padding:20px;border-radius:10px;margin-bottom:20px;box-shadow:0 2px 8px #0001}
 .welcome h3{color:#123b60}
-
-.menu{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:15px;
-}
-
-.menu-card{
-  display:block;
-  background:white;
-  padding:22px;
-  border-radius:10px;
-  box-shadow:0 2px 8px #0001;
-  text-decoration:none;
-  color:#1e293b;
-  border-left:5px solid #1683c4;
-  cursor:pointer;
-}
-
-.menu-card h3{
-  margin:0 0 10px;
-  color:#123b60;
-}
-
-.menu-card p{
-  font-size:13px;
-  color:#64748b;
-  margin:0;
-}
-
-button{
-  border:0;
-  border-radius:6px;
-  padding:11px 16px;
-  cursor:pointer;
-  font-weight:bold;
-  margin:4px;
-}
-
-button:disabled{
-  opacity:.5;
-  cursor:not-allowed;
-}
-
+.menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px}
+.menu-card{display:block;background:white;padding:22px;border-radius:10px;box-shadow:0 2px 8px #0001;text-decoration:none;color:#1e293b;border-left:5px solid #1683c4;cursor:pointer}
+.menu-card h3{margin:0 0 10px;color:#123b60}
+.menu-card p{font-size:13px;color:#64748b;margin:0}
+button{border:0;border-radius:6px;padding:11px 16px;cursor:pointer;font-weight:bold;margin:4px}
+button:disabled{opacity:.5;cursor:not-allowed}
 .primary{background:#1683c4;color:white}
 .secondary{background:#64748b;color:white}
 .danger,.logout{background:#dc2626;color:white}
-
-input,select,textarea{
-  width:100%;
-  padding:12px;
-  border:1px solid #cbd5e1;
-  border-radius:6px;
-  margin:6px 0 14px;
-  font-family:Arial;
-}
-
+input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:6px;margin:6px 0 14px;font-family:Arial}
 textarea{min-height:80px}
-
-label{
-  font-weight:bold;
-  font-size:14px;
-}
-
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:650px;
-}
-
-th,td{
-  padding:11px;
-  border:1px solid #e2e8f0;
-  text-align:left;
-  font-size:13px;
-}
-
-th{
-  background:#eaf4ff;
-  color:#123b60;
-}
-
+label{font-weight:bold;font-size:14px}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:11px;border:1px solid #e2e8f0;text-align:left;font-size:13px}
+th{background:#eaf4ff;color:#123b60}
 .table-wrap{overflow-x:auto}
-
 .hidden{display:none!important}
-
-.status{
-  margin:12px 0;
-  font-size:14px;
-}
-
-footer{
-  text-align:center;
-  padding:20px;
-  font-size:12px;
-  color:#64748b;
-}
+.status{margin:12px 0;font-size:14px;white-space:pre-wrap}
+footer{text-align:center;padding:20px;font-size:12px;color:#64748b}
+@media print{header,.menu,button,.no-print,footer{display:none!important}.panel{box-shadow:none}}
 </style>
 </head>
-
 <body>
-
-<header>
-<h2>STOCK OPNAME FISIK</h2>
-<p>Mahkamah Syar'iyah Lhoksukon</p>
-</header>
-
+<header><h2>STOCK OPNAME FISIK</h2><p>Mahkamah Syar'iyah Lhoksukon</p></header>
 <div class="container">
 
-<!-- HALAMAN UTAMA -->
-
 <div id="homePage">
-
-<div class="welcome">
-<h3>Selamat Datang!</h3>
-<p>Anda memasuki ruang Stock Opname Fisik.</p>
-<p id="emailUser">Memeriksa login...</p>
+ <div class="welcome"><h3>Selamat Datang!</h3><p>Anda memasuki ruang Stock Opname Fisik.</p><p id="emailUser">Memeriksa login...</p></div>
+ <h3>MENU UTAMA</h3>
+ <div class="menu">
+  <a href="#" class="menu-card" data-page="home"><h3>📊 Dashboard</h3><p>Halaman utama aplikasi.</p></a>
+  <a href="#" class="menu-card" data-page="barang"><h3>📦 Data Barang</h3><p>Mengelola persediaan barang.</p></a>
+  <a href="#" class="menu-card" data-page="masuk"><h3>📥 Barang Masuk</h3><p>Mencatat penerimaan barang.</p></a>
+  <a href="#" class="menu-card" data-page="keluar"><h3>📤 Barang Keluar</h3><p>Mencatat pengeluaran barang.</p></a>
+  <a href="#" class="menu-card" data-page="permintaan"><h3>📝 Permintaan Barang</h3><p>Permintaan barang ATK dan ART.</p></a>
+  <a href="#" class="menu-card" data-page="laporan"><h3>📑 Laporan Stok Opname</h3><p>Melihat laporan persediaan.</p></a>
+ </div>
+ <button class="logout" id="logoutButton">LOGOUT</button>
 </div>
-
-<h3>MENU UTAMA</h3>
-
-<div class="menu">
-
-<a href="#" class="menu-card" data-page="home">
-<h3>📊 Dashboard</h3>
-<p>Halaman utama aplikasi.</p>
-</a>
-
-<a href="#" class="menu-card" data-page="barang">
-<h3>📦 Data Barang</h3>
-<p>Mengelola persediaan barang.</p>
-</a>
-
-<a href="#" class="menu-card" data-page="masuk">
-<h3>📥 Barang Masuk</h3>
-<p>Mencatat penerimaan barang.</p>
-</a>
-
-<a href="#" class="menu-card" data-page="keluar">
-<h3>📤 Barang Keluar</h3>
-<p>Mencatat pengeluaran barang.</p>
-</a>
-
-<a href="#" class="menu-card" data-page="permintaan">
-<h3>📝 Permintaan Barang</h3>
-<p>Permintaan barang ATK dan ART.</p>
-</a>
-
-<a href="#" class="menu-card" data-page="laporan">
-<h3>📑 Laporan Stok Opname</h3>
-<p>Melihat laporan persediaan.</p>
-</a>
-
-</div>
-
-<button class="logout" id="logoutButton">LOGOUT</button>
-
-</div>
-
-
-<!-- HALAMAN DATA BARANG -->
 
 <div id="barangPage" class="hidden">
-
-<div class="panel">
-<h3>📦 DATA BARANG</h3>
-
-<button class="primary" id="addButton">+ TAMBAH BARANG</button>
-
-<button class="secondary" data-page="home">KEMBALI</button>
-
-<p class="status" id="statusBarang"></p>
+ <div class="panel"><h3>📦 DATA BARANG</h3><button class="primary" id="addButton">+ TAMBAH BARANG</button><button class="secondary" data-page="home">KEMBALI</button><p class="status" id="statusBarang"></p></div>
+ <div class="panel hidden" id="formPanel">
+  <h3 id="formTitle">Tambah Barang</h3>
+  <form id="barangForm">
+   <label>Kode Barang</label><input id="kode_barang" required>
+   <label>Nama Barang</label><input id="nama_barang" required>
+   <label>Satuan</label><input id="satuan" placeholder="Buah, Rim, Unit" required>
+   <label>Stok Awal</label><input id="stock_awal" type="number" min="0" step="1" value="0" required>
+   <label>Stok Saat Ini</label><input id="stock_saat_ini" type="number" min="0" step="1" value="0" required>
+   <label>Stok Minimum</label><input id="stok_minimum" type="number" min="0" step="1" value="0" required>
+   <button type="submit" class="primary" id="saveButton">SIMPAN BARANG</button><button type="button" class="secondary" id="cancelButton">BATAL</button>
+  </form>
+ </div>
+ <div class="panel"><h3>DAFTAR BARANG</h3><div class="table-wrap"><table><thead><tr><th>No.</th><th>Kode</th><th>Nama Barang</th><th>Satuan</th><th>Stok Awal</th><th>Stok Saat Ini</th><th>Stok Minimum</th><th>Aksi</th></tr></thead><tbody id="daftarBarang"><tr><td colspan="8">Memuat data...</td></tr></tbody></table></div></div>
 </div>
-
-<div class="panel hidden" id="formPanel">
-
-<h3 id="formTitle">Tambah Barang</h3>
-
-<form id="barangForm">
-
-<label>Kode Barang</label>
-<input id="kode_barang" required>
-
-<label>Nama Barang</label>
-<input id="nama_barang" required>
-
-<label>Satuan</label>
-<input id="satuan" placeholder="Buah, Rim, Unit" required>
-
-<label>Stok Awal</label>
-<input id="stock_awal" type="number" min="0" step="1" value="0" required>
-
-<label>Stok Saat Ini</label>
-<input id="stock_saat_ini" type="number" min="0" step="1" value="0" required>
-
-<label>Stok Minimum</label>
-<input id="stok_minimum" type="number" min="0" step="1" value="0" required>
-
-<button type="submit" class="primary" id="saveButton">
-SIMPAN BARANG
-</button>
-
-<button type="button" class="secondary" id="cancelButton">
-BATAL
-</button>
-
-</form>
-</div>
-
-<div class="panel">
-
-<h3>DAFTAR BARANG</h3>
-
-<div class="table-wrap">
-
-<table>
-
-<thead>
-<tr>
-<th>No.</th>
-<th>Kode</th>
-<th>Nama Barang</th>
-<th>Satuan</th>
-<th>Stok Awal</th>
-<th>Stok Saat Ini</th>
-<th>Stok Minimum</th>
-<th>Aksi</th>
-</tr>
-</thead>
-
-<tbody id="daftarBarang">
-<tr><td colspan="8">Memuat data...</td></tr>
-</tbody>
-
-</table>
-
-</div>
-</div>
-</div>
-
-
-<!-- HALAMAN BARANG MASUK -->
 
 <div id="masukPage" class="hidden">
-
-<div class="panel">
-
-<h3>📥 BARANG MASUK</h3>
-
-<button class="secondary" data-page="home">KEMBALI</button>
-
-<p id="statusMasuk" class="status"></p>
-
+ <div class="panel"><h3>📥 BARANG MASUK</h3><button class="secondary" data-page="home">KEMBALI</button><p id="statusMasuk" class="status"></p></div>
+ <div class="panel"><h3>FORMULIR BARANG MASUK</h3><form id="masukForm">
+  <label>Pilih Nama Barang</label><select id="pilihBarang" required><option value="">Pilih barang</option></select>
+  <label>Jumlah Barang Masuk</label><input id="jumlahMasuk" type="number" min="1" step="1" required>
+  <label>Keterangan</label><textarea id="keteranganMasuk" placeholder="Pengadaan kantor atau kiriman persediaan" required></textarea>
+  <button type="submit" class="primary" id="simpanMasuk">SIMPAN BARANG MASUK</button><button type="reset" class="secondary">BERSIHKAN</button>
+ </form></div>
+ <div class="panel"><h3>RIWAYAT BARANG MASUK</h3><div class="table-wrap"><table><thead><tr><th>No.</th><th>ID Transaksi</th><th>Nama Barang</th><th>Jumlah</th><th>Keterangan</th></tr></thead><tbody id="daftarMasuk"><tr><td colspan="5">Memuat riwayat...</td></tr></tbody></table></div></div>
 </div>
-
-<div class="panel">
-
-<h3>FORMULIR BARANG MASUK</h3>
-
-<form id="masukForm">
-
-<label>Pilih Nama Barang</label>
-
-<select id="pilihBarang" required>
-<option value="">Pilih barang</option>
-</select>
-
-<label>Jumlah Barang Masuk</label>
-
-<input id="jumlahMasuk" type="number" min="1" step="1" required>
-
-<label>Keterangan</label>
-
-<textarea id="keteranganMasuk"
-placeholder="Pengadaan kantor atau kiriman persediaan"
-required></textarea>
-
-<button type="submit" class="primary" id="simpanMasuk">
-SIMPAN BARANG MASUK
-</button>
-
-<button type="reset" class="secondary">
-BERSIHKAN
-</button>
-
-</form>
-
-</div>
-
-<div class="panel">
-
-<h3>RIWAYAT BARANG MASUK</h3>
-
-<div class="table-wrap">
-
-<table>
-
-<thead>
-<tr>
-<th>No.</th>
-<th>ID Transaksi</th>
-<th>Nama Barang</th>
-<th>Jumlah</th>
-<th>Keterangan</th>
-</tr>
-</thead>
-
-<tbody id="daftarMasuk">
-<tr><td colspan="5">Memuat riwayat...</td></tr>
-</tbody>
-
-</table>
-
-</div>
-</div>
-</div>
-
-
-<!-- HALAMAN BARANG KELUAR -->
 
 <div id="keluarPage" class="hidden">
-
-<div class="panel">
-
-<h3>📤 BARANG KELUAR</h3>
-
-<button class="secondary" data-page="home">KEMBALI</button>
-
-<p id="statusKeluar" class="status"></p>
-
+ <div class="panel"><h3>📤 BARANG KELUAR</h3><button class="secondary" data-page="home">KEMBALI</button><p id="statusKeluar" class="status"></p></div>
+ <div class="panel"><h3>FORMULIR BARANG KELUAR</h3><form id="keluarForm">
+  <label>Pilih Nama Barang</label><select id="pilihBarangKeluar" required><option value="">Pilih barang</option></select>
+  <label>Stok Tersedia</label><input id="stokTersedia" type="number" readonly>
+  <label>Jumlah Barang Keluar</label><input id="jumlahKeluar" type="number" min="1" step="1" required>
+  <label>Keterangan</label><textarea id="keteranganKeluar" placeholder="Keperluan penggunaan barang" required></textarea>
+  <button type="submit" class="primary" id="simpanKeluar">SIMPAN BARANG KELUAR</button><button type="reset" class="secondary">BERSIHKAN</button>
+ </form></div>
+ <div class="panel"><h3>RIWAYAT BARANG KELUAR</h3><div class="table-wrap"><table><thead><tr><th>No.</th><th>ID Transaksi</th><th>Nama Barang</th><th>Jumlah</th><th>Keterangan</th><th>Waktu</th></tr></thead><tbody id="daftarKeluar"><tr><td colspan="6">Memuat riwayat...</td></tr></tbody></table></div></div>
 </div>
-
-<div class="panel">
-
-<h3>FORMULIR BARANG KELUAR</h3>
-
-<form id="keluarForm">
-
-<label>Pilih Nama Barang</label>
-
-<select id="pilihBarangKeluar" required>
-<option value="">Pilih barang</option>
-</select>
-
-<label>Stok Tersedia</label>
-
-<input id="stokTersedia" type="number" readonly>
-
-<label>Jumlah Barang Keluar</label>
-
-<input id="jumlahKeluar" type="number" min="1" step="1" required>
-
-<label>Keterangan</label>
-
-<textarea id="keteranganKeluar"
-placeholder="Keperluan penggunaan barang"
-required></textarea>
-
-<button type="submit" class="primary" id="simpanKeluar">
-SIMPAN BARANG KELUAR
-</button>
-
-<button type="reset" class="secondary">
-BERSIHKAN
-</button>
-
-</form>
-
-</div>
-
-<div class="panel">
-
-<h3>RIWAYAT BARANG KELUAR</h3>
-
-<div class="table-wrap">
-
-<table>
-
-<thead>
-<tr>
-<th>No.</th>
-<th>ID Transaksi</th>
-<th>Nama Barang</th>
-<th>Jumlah</th>
-<th>Keterangan</th>
-<th>Waktu</th>
-</tr>
-</thead>
-
-<tbody id="daftarKeluar">
-<tr><td colspan="6">Memuat riwayat...</td></tr>
-</tbody>
-
-</table>
-
-</div>
-</div>
-</div>
-
-
-<!-- HALAMAN PERMINTAAN BARANG -->
 
 <div id="permintaanPage" class="hidden">
-
-<div class="panel">
-
-<h3>📝 PERMINTAAN BARANG</h3>
-
-<button class="secondary" data-page="home">KEMBALI</button>
-
-<p id="statusPermintaan" class="status"></p>
-
+ <div class="panel"><h3>📝 PERMINTAAN BARANG</h3><button class="secondary" data-page="home">KEMBALI</button><p id="statusPermintaan" class="status"></p></div>
+ <div class="panel"><h3>FORMULIR PERMINTAAN BARANG</h3><form id="permintaanForm">
+  <label>Nama Pemohon</label><input id="namaPemohon" type="text" required>
+  <label>Bagian / Ruang</label><input id="bagianRuang" type="text" required>
+  <label>Jabatan</label><input id="jabatanPemohon" type="text" required>
+  <label>Pilih Nama Barang</label><select id="pilihBarangPermintaan" required><option value="">Pilih barang</option></select>
+  <label>Jumlah Barang yang Diminta</label><input id="jumlahPermintaan" type="number" min="1" step="1" required>
+  <label>Keterangan / Tujuan Permintaan</label><textarea id="keteranganPermintaan" placeholder="Tuliskan tujuan permintaan barang" required></textarea>
+  <button type="submit" class="primary" id="simpanPermintaan">KIRIM PERMINTAAN</button><button type="reset" class="secondary">BERSIHKAN</button>
+ </form></div>
+ <div class="panel"><h3>RIWAYAT PERMINTAAN BARANG</h3><div class="table-wrap"><table><thead><tr><th>No.</th><th>Nama Pemohon</th><th>Bagian / Ruang</th><th>Jabatan</th><th>Nama Barang</th><th>Jumlah</th><th>Keterangan</th><th>Status</th></tr></thead><tbody id="daftarPermintaan"><tr><td colspan="8">Memuat data...</td></tr></tbody></table></div></div>
 </div>
-
-<div class="panel">
-
-<h3>FORMULIR PERMINTAAN BARANG</h3>
-
-<form id="permintaanForm">
-
-<label>Nama Pemohon</label>
-<input id="namaPemohon" type="text" required>
-
-<label>Bagian / Ruang</label>
-<input id="bagianRuang" type="text" required>
-
-<label>Jabatan</label>
-<input id="jabatanPemohon" type="text" required>
-
-<label>Pilih Nama Barang</label>
-<select id="pilihBarangPermintaan" required>
-<option value="">Pilih barang</option>
-</select>
-
-<label>Jumlah Barang yang Diminta</label>
-<input id="jumlahPermintaan" type="number" min="1" step="1" required>
-
-<label>Keterangan / Tujuan Permintaan</label>
-<textarea id="keteranganPermintaan"
-placeholder="Tuliskan tujuan permintaan barang"
-required></textarea>
-
-<button type="submit" class="primary" id="simpanPermintaan">
-KIRIM PERMINTAAN
-</button>
-
-<button type="reset" class="secondary">
-BERSIHKAN
-</button>
-
-</form>
-
-</div>
-
-<div class="panel">
-
-<h3>RIWAYAT PERMINTAAN BARANG</h3>
-
-<div class="table-wrap">
-
-<table>
-
-<thead>
-<tr>
-<th>No.</th>
-<th>Nama Pemohon</th>
-<th>Bagian / Ruang</th>
-<th>Jabatan</th>
-<th>Nama Barang</th>
-<th>Jumlah</th>
-<th>Keterangan</th>
-<th>Status</th>
-</tr>
-</thead>
-
-<tbody id="daftarPermintaan">
-<tr><td colspan="8">Memuat data...</td></tr>
-</tbody>
-
-</table>
-
-</div>
-
-</div>
-
-</div>
-
-<!-- HALAMAN FITUR LAPORAN -->
-
-<!-- HALAMAN LAPORAN STOK OPNAME -->
 
 <div id="otherPage" class="hidden">
-
-<div class="panel">
-
-<div id="laporanPage" class="hidden">
-
-<h3>📑 LAPORAN STOK OPNAME FISIK</h3>
-
-<p>MAHKAMAH SYAR'IYAH LHOKSUKON</p>
-  <button class="secondary" data-page="home">
-KEMBALI
-</button>
-
-<p class="status" id="statusLaporan"></p>
-
-<div class="panel">
-
-<h3>PERIODE LAPORAN</h3>
-
-<label>Tanggal Mulai</label>
-<input type="date" id="tanggalMulai">
-
-<label>Tanggal Akhir</label>
-<input type="date" id="tanggalAkhir">
-
-<button class="primary" id="tampilkanLaporan">
-TAMPILKAN LAPORAN
-</button>
-
+ <div id="laporanPage" class="hidden">
+  <div class="panel"><h3>📑 LAPORAN STOK OPNAME FISIK</h3><p>MAHKAMAH SYAR'IYAH LHOKSUKON</p><button class="secondary" data-page="home">KEMBALI</button><p class="status" id="statusLaporan"></p></div>
+  <div class="panel"><h3>PERIODE LAPORAN</h3><label>Tanggal Mulai</label><input type="date" id="tanggalMulai"><label>Tanggal Akhir</label><input type="date" id="tanggalAkhir"><button class="primary" id="tampilkanLaporan">TAMPILKAN LAPORAN</button></div>
+  <div class="panel hidden" id="hasilLaporan"><h3>HASIL LAPORAN STOK OPNAME</h3><p id="periodeLaporan"></p><div class="table-wrap"><table><thead><tr><th>No.</th><th>Kode</th><th>Nama Barang</th><th>Satuan</th><th>Stok Awal Periode</th><th>Barang Masuk</th><th>Barang Keluar</th><th>Stok Akhir</th><th>Stok Minimum</th><th>Status</th></tr></thead><tbody id="daftarLaporan"></tbody></table></div><br><button class="primary" id="cetakPDF">UNDUH PDF</button><button class="primary" id="cetakExcel">UNDUH EXCEL</button></div>
+ </div>
 </div>
 
-<div class="panel hidden" id="hasilLaporan">
-
-<h3>HASIL LAPORAN STOK OPNAME</h3>
-
-<p id="periodeLaporan"></p>
-
-<div class="table-wrap">
-
-<table>
-
-<thead>
-<tr>
-<th>No.</th>
-<th>Kode</th>
-<th>Nama Barang</th>
-<th>Satuan</th>
-<th>Stok Awal</th>
-<th>Barang Masuk</th>
-<th>Barang Keluar</th>
-<th>Stok Akhir</th>
-<th>Stok Minimum</th>
-<th>Status</th>
-</tr>
-</thead>
-
-<tbody id="daftarLaporan"></tbody>
-
-</table>
-
+<footer>© 2026 Mahkamah Syar'iyah Lhoksukon<br>Aplikasi Stock Opname Fisik</footer>
 </div>
-
-<br>
-
-<button class="primary" id="cetakPDF">
-UNDUH PDF
-</button>
-
-<button class="primary" id="cetakExcel">
-UNDUH EXCEL
-</button>
-
-</div>
-
-</div>
-</div>
-</div>
-<footer>
-© 2026 Mahkamah Syar'iyah Lhoksukon
-<br>
-Aplikasi Stock Opname Fisik
-</footer>
-
 
 <script>
+"use strict";
 
-// ======================================
 // KONFIGURASI SUPABASE
-// ======================================
+const SUPABASE_URL = "https://wcrzuphpxypmzeaigqbt.supabase.co";
+const SUPABASE_KEY = "sb_publishable_jVpX6eX9oIciM3aeKg8jqw_9lo59myK";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const SUPABASE_URL =
-"https://wcrzuphpxypmzeaigqbt.supabase.co";
-
-const SUPABASE_KEY =
-"sb_publishable_jVpX6eX9oIciM3aeKg8jqw_9lo59myK";
-
-const supabaseClient = window.supabase.createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-
-// ======================================
-// ELEMEN HALAMAN
-// ======================================
-
+const $ = id => document.getElementById(id);
 const pages = {
-home: document.getElementById("homePage"),
-barang: document.getElementById("barangPage"),
-masuk: document.getElementById("masukPage"),
-keluar: document.getElementById("keluarPage"),
-permintaan: document.getElementById("permintaanPage"),
-laporan: document.getElementById("laporanPage"),
-other: document.getElementById("otherPage")
+ home:$("homePage"), barang:$("barangPage"), masuk:$("masukPage"),
+ keluar:$("keluarPage"), permintaan:$("permintaanPage"),
+ laporan:$("laporanPage"), other:$("otherPage")
 };
-
-
-// ======================================
-// NAVIGASI HALAMAN
-// ======================================
 
 async function showPage(page) {
-
-if(!pages[page] && !["permintaan","laporan"].includes(page)){
-return;
+ if(!pages[page]) return;
+ Object.values(pages).forEach(el => el.classList.add("hidden"));
+ if(page === "laporan") pages.other.classList.remove("hidden");
+ pages[page].classList.remove("hidden");
+ if(page === "barang") await loadBarang();
+ if(page === "masuk") { await loadPilihanBarang(); await loadRiwayatMasuk(); }
+ if(page === "keluar") { await loadPilihanBarangKeluar(); await loadRiwayatKeluar(); }
+ if(page === "permintaan") { await loadPilihanBarangPermintaan(); await loadRiwayatPermintaan(); }
+ window.scrollTo(0,0);
 }
-
-Object.values(pages).forEach(element => {
-element.classList.add("hidden");
+document.addEventListener("click",event => {
+ const target = event.target.closest("[data-page]");
+ if(!target) return;
+ event.preventDefault();
+ showPage(target.dataset.page).catch(err => alert("Gagal membuka halaman: "+err.message));
 });
-
-if(page === "home") {
-
-pages.home.classList.remove("hidden");
-
-}
-
-else if(page === "barang") {
-
-pages.barang.classList.remove("hidden");
-await loadBarang();
-
-}
-
-else if(page === "masuk") {
-
-pages.masuk.classList.remove("hidden");
-await loadPilihanBarang();
-await loadRiwayatMasuk();
-
-}
-
-else if(page === "keluar") {
-
-pages.keluar.classList.remove("hidden");
-await loadPilihanBarangKeluar();
-await loadRiwayatKeluar();
-
-}
-
-else if(page === "permintaan") {
-
-pages.permintaan.classList.remove("hidden");
-
-}
-
-else if(page === "laporan") {
-
-pages.other.classList.remove("hidden");
-
-pages.laporan.classList.remove("hidden");
-
-}
-else {
-
-pages.other.classList.remove("hidden");
-
-document.getElementById("otherTitle").textContent =
-"HALAMAN LAINNYA";
-
-}window.scrollTo(0,0);
-
-}
-
-
-// ======================================
-// EVENT MENU DAN TOMBOL KEMBALI
-// ======================================
-
-document.addEventListener("click", function(event) {
-
-const menu = event.target.closest("[data-page]");
-
-if(!menu) return;
-
-event.preventDefault();
-
-showPage(menu.dataset.page).catch(error => {
-alert("Gagal membuka halaman: " + error.message);
-});
-
-});
-
-
-// ======================================
-// PERIKSA LOGIN
-// ======================================
 
 async function checkLogin() {
-
-const {data,error} = await supabaseClient.auth.getSession();
-
-if(error || !data.session) {
-
-window.location.href = "index.html";
-
-return false;
-
+ const {data,error} = await supabaseClient.auth.getSession();
+ if(error || !data.session) { window.location.href="index.html"; return false; }
+ $("emailUser").textContent = "Pengguna: " + (data.session.user.email || "");
+ return true;
 }
 
-document.getElementById("emailUser").textContent =
-"Pengguna: " + data.session.user.email;
-
-return true;
-
-}
-
-
-// ======================================
-// FORM DATA BARANG
-// ======================================
-
-const barangForm = document.getElementById("barangForm");
-
-const formPanel = document.getElementById("formPanel");
-
+// DATA BARANG
 let editingId = null;
-
-
-// TAMBAH BARANG
-
-document.getElementById("addButton").onclick = function() {
-
-editingId = null;
-
-barangForm.reset();
-
-document.getElementById("formTitle").textContent =
-"Tambah Barang";
-
-document.getElementById("saveButton").textContent =
-"SIMPAN BARANG";
-
-document.getElementById("stock_awal").value = 0;
-document.getElementById("stock_saat_ini").value = 0;
-document.getElementById("stok_minimum").value = 0;
-
-formPanel.classList.remove("hidden");
-
+$("addButton").onclick = () => {
+ editingId=null; $("barangForm").reset();
+ $("formTitle").textContent="Tambah Barang";
+ $("saveButton").textContent="SIMPAN BARANG";
+ $("stock_awal").value=0; $("stock_saat_ini").value=0; $("stok_minimum").value=0;
+ $("formPanel").classList.remove("hidden");
 };
-
-
-// BATAL
-
-document.getElementById("cancelButton").onclick = function() {
-
-formPanel.classList.add("hidden");
-
-barangForm.reset();
-
-editingId = null;
-
+$("cancelButton").onclick = () => {
+ $("formPanel").classList.add("hidden"); $("barangForm").reset(); editingId=null;
 };
-
-
-// ======================================
-// SIMPAN DATA BARANG
-// ======================================
-
-barangForm.addEventListener("submit",async function(e) {
-
-e.preventDefault();
-
-const item = {
-
-kode_barang:document.getElementById("kode_barang").value.trim(),
-
-nama_barang:document.getElementById("nama_barang").value.trim(),
-
-satuan:document.getElementById("satuan").value.trim(),
-
-stock_awal:Number(document.getElementById("stock_awal").value),
-
-stock_saat_ini:Number(document.getElementById("stock_saat_ini").value),
-
-stok_minimum:Number(document.getElementById("stok_minimum").value)
-
-};
-
-if(Object.values(item).some(v => v === "")) {
-
-alert("Lengkapi data barang.");
-
-return;
-
-}
-
-if(Object.values(item).some(v =>
-typeof v === "number" &&
-(!Number.isSafeInteger(v) || v < 0)
-)) {
-
-alert("Jumlah stok tidak valid.");
-
-return;
-
-}
-
-const button = document.getElementById("saveButton");
-
-button.disabled = true;
-button.textContent = "MENYIMPAN...";
-
-try {
-
-let result;
-
-if(editingId !== null) {
-
-result = await supabaseClient
-.from("barang")
-.update(item)
-.eq("id",editingId);
-
-} else {
-
-result = await supabaseClient
-.from("barang")
-.insert([item]);
-
-}
-
-if(result.error) throw result.error;
-
-alert("Data barang berhasil disimpan.");
-
-formPanel.classList.add("hidden");
-
-barangForm.reset();
-
-editingId = null;
-
-await loadBarang();
-
-} catch(error) {
-
-alert("Gagal menyimpan: " + error.message);
-
-} finally {
-
-button.disabled = false;
-
-button.textContent = "SIMPAN BARANG";
-
-}
-
+$("barangForm").addEventListener("submit",async event => {
+ event.preventDefault();
+ const item={
+  kode_barang:$("kode_barang").value.trim(),
+  nama_barang:$("nama_barang").value.trim(),
+  satuan:$("satuan").value.trim(),
+  stock_awal:Number($("stock_awal").value),
+  stock_saat_ini:Number($("stock_saat_ini").value),
+  stok_minimum:Number($("stok_minimum").value)
+ };
+ if(!item.kode_barang || !item.nama_barang || !item.satuan ||
+    [item.stock_awal,item.stock_saat_ini,item.stok_minimum].some(v=>!Number.isSafeInteger(v)||v<0)) {
+  alert("Lengkapi data dan pastikan nilai stok berupa bilangan bulat nol atau lebih."); return;
+ }
+ const btn=$("saveButton"); btn.disabled=true; btn.textContent="MENYIMPAN...";
+ try {
+  const result=editingId!==null
+   ? await supabaseClient.from("barang").update(item).eq("id",editingId)
+   : await supabaseClient.from("barang").insert([item]);
+  if(result.error) throw result.error;
+  alert("Data barang berhasil disimpan.");
+  $("formPanel").classList.add("hidden"); $("barangForm").reset(); editingId=null;
+  await loadBarang();
+ } catch(err) { alert("Gagal menyimpan: "+err.message); }
+ finally { btn.disabled=false; btn.textContent="SIMPAN BARANG"; }
 });
-
-
-// ======================================
-// TAMPILKAN DATA BARANG
-// ======================================
-
 async function loadBarang() {
-
-const tbody = document.getElementById("daftarBarang");
-
-const status = document.getElementById("statusBarang");
-
-tbody.innerHTML =
-'<tr><td colspan="8">Memuat data...</td></tr>';
-
-const {data,error} = await supabaseClient
-.from("barang")
-.select("*")
-.order("id",{ascending:true});
-
-if(error) {
-
-tbody.innerHTML =
-'<tr><td colspan="8">Gagal memuat data.</td></tr>';
-
-status.textContent = error.message;
-
-return;
-
+ const tbody=$("daftarBarang"), status=$("statusBarang");
+ tbody.innerHTML='<tr><td colspan="8">Memuat data...</td></tr>';
+ const {data,error}=await supabaseClient.from("barang").select("*").order("id",{ascending:true});
+ if(error) { tbody.innerHTML='<tr><td colspan="8">Gagal memuat data.</td></tr>'; status.textContent=error.message; return; }
+ tbody.innerHTML="";
+ if(!data?.length) { tbody.innerHTML='<tr><td colspan="8">Belum ada barang.</td></tr>'; status.textContent="Belum ada data barang."; return; }
+ data.forEach((item,index)=>{
+  const tr=document.createElement("tr");
+  [index+1,item.kode_barang,item.nama_barang,item.satuan,item.stock_awal,item.stock_saat_ini,item.stok_minimum]
+   .forEach(value=>{const td=document.createElement("td");td.textContent=value??"";tr.appendChild(td);});
+  const td=document.createElement("td"), edit=document.createElement("button"), del=document.createElement("button");
+  edit.textContent="EDIT";edit.className="primary";edit.onclick=()=>editBarang(item);
+  del.textContent="HAPUS";del.className="danger";del.onclick=()=>deleteBarang(item.id);
+  td.append(edit,del);tr.appendChild(td);tbody.appendChild(tr);
+ });
+ status.textContent="Jumlah barang: "+data.length;
 }
-
-tbody.innerHTML = "";
-
-if(!data || data.length === 0) {
-
-tbody.innerHTML =
-'<tr><td colspan="8">Belum ada barang.</td></tr>';
-
-status.textContent = "Belum ada data barang.";
-
-return;
-
-}
-
-data.forEach((item,index) => {
-
-const tr = document.createElement("tr");
-
-[
-index+1,
-item.kode_barang,
-item.nama_barang,
-item.satuan,
-item.stock_awal,
-item.stock_saat_ini,
-item.stok_minimum
-].forEach(value => {
-
-const td = document.createElement("td");
-
-td.textContent = value ?? "";
-
-tr.appendChild(td);
-
-});
-
-const action = document.createElement("td");
-
-const edit = document.createElement("button");
-
-edit.textContent = "EDIT";
-edit.className = "primary";
-
-edit.onclick = () => editBarang(item);
-
-const hapus = document.createElement("button");
-
-hapus.textContent = "HAPUS";
-hapus.className = "danger";
-
-hapus.onclick = () => deleteBarang(item.id);
-
-action.append(edit,hapus);
-
-tr.appendChild(action);
-
-tbody.appendChild(tr);
-
-});
-
-status.textContent = "Jumlah barang: " + data.length;
-
-}
-
-
-// ======================================
-// EDIT BARANG
-// ======================================
-
 function editBarang(item) {
-
-editingId = item.id;
-
-document.getElementById("formTitle").textContent =
-"Edit Barang";
-
-document.getElementById("kode_barang").value =
-item.kode_barang ?? "";
-
-document.getElementById("nama_barang").value =
-item.nama_barang ?? "";
-
-document.getElementById("satuan").value =
-item.satuan ?? "";
-
-document.getElementById("stock_awal").value =
-item.stock_awal ?? 0;
-
-document.getElementById("stock_saat_ini").value =
-item.stock_saat_ini ?? 0;
-
-document.getElementById("stok_minimum").value =
-item.stok_minimum ?? 0;
-
-formPanel.classList.remove("hidden");
-
-window.scrollTo(0,0);
-
+ editingId=item.id; $("formTitle").textContent="Edit Barang";
+ $("kode_barang").value=item.kode_barang??""; $("nama_barang").value=item.nama_barang??"";
+ $("satuan").value=item.satuan??""; $("stock_awal").value=item.stock_awal??0;
+ $("stock_saat_ini").value=item.stock_saat_ini??0; $("stok_minimum").value=item.stok_minimum??0;
+ $("formPanel").classList.remove("hidden");window.scrollTo(0,0);
 }
-
-
-// ======================================
-// HAPUS BARANG
-// ======================================
-
 async function deleteBarang(id) {
-
-if(!confirm("Yakin ingin menghapus barang ini?")) return;
-
-const {error} = await supabaseClient
-.from("barang")
-.delete()
-.eq("id",id);
-
-if(error) {
-
-alert("Gagal menghapus: " + error.message);
-
-return;
-
+ if(!confirm("Yakin ingin menghapus barang ini?")) return;
+ const {error}=await supabaseClient.from("barang").delete().eq("id",id);
+ if(error) { alert("Gagal menghapus: "+error.message); return; }
+ alert("Barang berhasil dihapus."); await loadBarang();
 }
 
-alert("Barang berhasil dihapus.");
-
-await loadBarang();
-
+// UTILITAS PILIHAN BARANG
+async function isiPilihanBarang(selectId) {
+ const select=$(selectId);select.innerHTML='<option value="">Memuat barang...</option>';
+ const {data,error}=await supabaseClient.from("barang").select("id,kode_barang,nama_barang,satuan").order("nama_barang");
+ if(error) { select.innerHTML='<option value="">Gagal memuat barang</option>'; throw error; }
+ select.innerHTML='<option value="">-- Pilih Nama Barang --</option>';
+ (data||[]).forEach(item=>{
+  const option=document.createElement("option");option.value=item.id;
+  option.textContent=(item.kode_barang||"")+" - "+item.nama_barang+" ("+(item.satuan||"")+")";
+  select.appendChild(option);
+ });
 }
-
-
-// ======================================
-// PILIHAN BARANG MASUK
-// ======================================
-
-async function loadPilihanBarang() {
-
-const select = document.getElementById("pilihBarang");
-
-select.innerHTML =
-'<option value="">Memuat barang...</option>';
-
-const {data,error} = await supabaseClient
-.from("barang")
-.select("id,kode_barang,nama_barang,satuan")
-.order("nama_barang");
-
-if(error) {
-
-select.innerHTML =
-'<option value="">Gagal memuat barang</option>';
-
-document.getElementById("statusMasuk").textContent =
-error.message;
-
-return;
-
-}
-
-select.innerHTML =
-'<option value="">-- Pilih Nama Barang --</option>';
-
-(data || []).forEach(item => {
-
-const option = document.createElement("option");
-
-option.value = item.id;
-
-option.textContent =
-item.kode_barang + " - " +
-item.nama_barang + " (" + item.satuan + ")";
-
-select.appendChild(option);
-
-});
-
-}
-
-
-// ======================================
-// SIMPAN BARANG MASUK
-// ======================================
-
-document.getElementById("masukForm")
-.addEventListener("submit",async function(e) {
-
-e.preventDefault();
-
-const barangId =
-Number(document.getElementById("pilihBarang").value);
-
-const jumlah =
-Number(document.getElementById("jumlahMasuk").value);
-
-const keterangan =
-document.getElementById("keteranganMasuk").value.trim();
-
-if(!Number.isSafeInteger(barangId) || barangId <= 0 ||
-!Number.isSafeInteger(jumlah) || jumlah <= 0 ||
-!keterangan) {
-
-alert("Periksa kembali data barang masuk.");
-
-return;
-
-}
-
-const button = document.getElementById("simpanMasuk");
-
-button.disabled = true;
-button.textContent = "MENYIMPAN...";
-
-let stokLama = null;
-let stokSudahDiubah = false;
-
-try {
-
-// AMBIL STOK TERAKHIR
-
-const {data:barang,error:errorBarang} =
-await supabaseClient
-.from("barang")
-.select("id,stock_saat_ini")
-.eq("id",barangId)
-.single();
-
-if(errorBarang) throw errorBarang;
-
-stokLama = Number(barang.stock_saat_ini);
-
-if(!Number.isSafeInteger(stokLama) || stokLama < 0) {
-
-throw new Error("Data stok lama tidak valid.");
-
-}
-
-const stokBaru = stokLama + jumlah;
-
-if(!Number.isSafeInteger(stokBaru)) {
-
-throw new Error("Jumlah stok terlalu besar.");
-
-}
-
-
-// PERBARUI STOK
-
-const {data:updateData,error:errorUpdate} =
-await supabaseClient
-.from("barang")
-.update({stock_saat_ini:stokBaru})
-.eq("id",barangId)
-.select("id");
-
-if(errorUpdate) throw errorUpdate;
-
-if(!updateData || updateData.length === 0) {
-
-throw new Error("Stok tidak berhasil diperbarui. Periksa izin database.");
-
-}
-
-stokSudahDiubah = true;
-
-
-// SIMPAN RIWAYAT
-
-const {error:errorInsert} = await supabaseClient
-.from("barang_masuk")
-.insert([{
-barang_id:barangId,
-jumlah:jumlah,
-keterangan:keterangan
-}]);
-
-if(errorInsert) throw errorInsert;
-
-
-alert(
-"Barang masuk berhasil disimpan!\n\n" +
-"Stok lama: " + stokLama + "\n" +
-"Jumlah masuk: " + jumlah + "\n" +
-"Stok sekarang: " + stokBaru
-);
-
-document.getElementById("masukForm").reset();
-
-document.getElementById("statusMasuk").textContent =
-"Transaksi berhasil disimpan.";
-
-await loadRiwayatMasuk();
-
-} catch(error) {
-
-if(stokSudahDiubah) {
-
-const {error:rollbackError} = await supabaseClient
-.from("barang")
-.update({stock_saat_ini:stokLama})
-.eq("id",barangId);
-
-if(rollbackError) {
-
-alert(
-"PERHATIAN: Transaksi gagal dan stok perlu diperiksa manual.\n" +
-rollbackError.message
-);
-
-} else {
-
-alert(
-"Transaksi gagal. Stok lama telah dikembalikan.\n" +
-error.message
-);
-
-}
-
-} else {
-
-alert("Transaksi gagal: " + error.message);
-
-}
-
-} finally {
-
-button.disabled = false;
-
-button.textContent = "SIMPAN BARANG MASUK";
-
-}
-
-});
-
-
-// ======================================
-// RIWAYAT BARANG MASUK
-// ======================================
-
-async function loadRiwayatMasuk() {
-
-const tbody = document.getElementById("daftarMasuk");
-
-tbody.innerHTML =
-'<tr><td colspan="5">Memuat riwayat...</td></tr>';
-
-const {data:transaksi,error} = await supabaseClient
-.from("barang_masuk")
-.select("*")
-.order("id",{ascending:false});
-
-if(error) {
-
-tbody.innerHTML =
-'<tr><td colspan="5">Gagal memuat riwayat.</td></tr>';
-
-document.getElementById("statusMasuk").textContent =
-error.message;
-
-return;
-
-}
-
-if(!transaksi || transaksi.length === 0) {
-
-tbody.innerHTML =
-'<tr><td colspan="5">Belum ada transaksi.</td></tr>';
-
-return;
-
-}
-
-const {data:barangData,error:barangError} =
-await supabaseClient
-.from("barang")
-.select("id,nama_barang");
-
-if(barangError) {
-
-tbody.innerHTML =
-'<tr><td colspan="5">Gagal memuat nama barang.</td></tr>';
-
-return;
-
-}
-
-const namaBarang = {};
-
-barangData.forEach(item => {
-
-namaBarang[item.id] = item.nama_barang;
-
-});
-
-tbody.innerHTML = "";
-
-transaksi.forEach((item,index) => {
-
-const tr = document.createElement("tr");
-
-[
-index+1,
-item.id,
-namaBarang[item.barang_id] || "Barang tidak ditemukan",
-item.jumlah,
-item.keterangan
-].forEach(value => {
-
-const td = document.createElement("td");
-
-td.textContent = value ?? "";
-
-tr.appendChild(td);
-
-});
-
-tbody.appendChild(tr);
-
-});
-
-}
-
-
-// ======================================
-// PILIHAN BARANG KELUAR
-// ======================================
-
+async function loadPilihanBarang(){try{await isiPilihanBarang("pilihBarang");}catch(e){$("statusMasuk").textContent=e.message;}}
+async function loadPilihanBarangPermintaan(){try{await isiPilihanBarang("pilihBarangPermintaan");}catch(e){$("statusPermintaan").textContent=e.message;}}
 async function loadPilihanBarangKeluar() {
-
-const pilih = document.getElementById("pilihBarangKeluar");
-
-const stokInput = document.getElementById("stokTersedia");
-
-pilih.innerHTML =
-'<option value="">Memuat barang...</option>';
-
-stokInput.value = "";
-
-const {data,error} = await supabaseClient
-.from("barang")
-.select("id,kode_barang,nama_barang,satuan,stock_saat_ini")
-.order("nama_barang");
-
-if(error) {
-
-pilih.innerHTML =
-'<option value="">Gagal memuat barang</option>';
-
-document.getElementById("statusKeluar").textContent =
-error.message;
-
-return;
-
+ const select=$("pilihBarangKeluar");select.innerHTML='<option value="">Memuat barang...</option>';$("stokTersedia").value="";
+ const {data,error}=await supabaseClient.from("barang").select("id,kode_barang,nama_barang,satuan,stock_saat_ini").order("nama_barang");
+ if(error){select.innerHTML='<option value="">Gagal memuat barang</option>';$("statusKeluar").textContent=error.message;return;}
+ select.innerHTML='<option value="">-- Pilih Barang --</option>';
+ (data||[]).forEach(item=>{const op=document.createElement("option");op.value=item.id;op.textContent=(item.kode_barang||"")+" - "+item.nama_barang;op.dataset.stok=item.stock_saat_ini??0;select.appendChild(op);});
 }
-
-pilih.innerHTML =
-'<option value="">-- Pilih Barang --</option>';
-
-(data || []).forEach(barang => {
-
-const option = document.createElement("option");
-
-option.value = barang.id;
-
-option.textContent =
-barang.kode_barang + " - " + barang.nama_barang;
-
-option.dataset.stok = barang.stock_saat_ini;
-
-pilih.appendChild(option);
-
+$("pilihBarangKeluar").addEventListener("change",function(){
+ const op=this.options[this.selectedIndex];$("stokTersedia").value=op?.dataset?.stok??"";
 });
 
-}
-
-
-// TAMPILKAN STOK TERSEDIA
-
-document.getElementById("pilihBarangKeluar")
-.addEventListener("change",function() {
-
-const option = this.options[this.selectedIndex];
-
-document.getElementById("stokTersedia").value =
-option.dataset.stok ?? "";
-
+// BARANG MASUK
+$("masukForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+ const barangId=Number($("pilihBarang").value), jumlah=Number($("jumlahMasuk").value), keterangan=$("keteranganMasuk").value.trim();
+ if(!Number.isSafeInteger(barangId)||barangId<=0||!Number.isSafeInteger(jumlah)||jumlah<=0||!keterangan){alert("Periksa kembali data barang masuk.");return;}
+ const btn=$("simpanMasuk");btn.disabled=true;btn.textContent="MENYIMPAN...";
+ let stokLama=null, stokSudahDiubah=false;
+ try{
+  const {data:barang,error}=await supabaseClient.from("barang").select("id,stock_saat_ini").eq("id",barangId).single();
+  if(error)throw error;stokLama=Number(barang.stock_saat_ini);
+  if(!Number.isSafeInteger(stokLama)||stokLama<0)throw new Error("Data stok lama tidak valid.");
+  const stokBaru=stokLama+jumlah;if(!Number.isSafeInteger(stokBaru))throw new Error("Jumlah stok terlalu besar.");
+  const {data:updateData,error:updateError}=await supabaseClient.from("barang").update({stock_saat_ini:stokBaru}).eq("id",barangId).select("id");
+  if(updateError)throw updateError;if(!updateData?.length)throw new Error("Stok tidak berhasil diperbarui. Periksa izin database.");
+  stokSudahDiubah=true;
+  const {error:insertError}=await supabaseClient.from("barang_masuk").insert([{barang_id:barangId,jumlah,keterangan}]);
+  if(insertError)throw insertError;
+  alert("Barang masuk berhasil disimpan!\nStok lama: "+stokLama+"\nJumlah masuk: "+jumlah+"\nStok sekarang: "+stokBaru);
+  this.reset();$("statusMasuk").textContent="Transaksi berhasil disimpan.";await loadRiwayatMasuk();
+ }catch(err){
+  if(stokSudahDiubah){const {error:rollback}=await supabaseClient.from("barang").update({stock_saat_ini:stokLama}).eq("id",barangId);
+   alert(rollback?"Transaksi gagal dan stok perlu diperiksa manual: "+rollback.message:"Transaksi gagal. Stok lama telah dikembalikan.\n"+err.message);
+  }else alert("Transaksi gagal: "+err.message);
+ }finally{btn.disabled=false;btn.textContent="SIMPAN BARANG MASUK";}
 });
-
-
-// ======================================
-// RIWAYAT BARANG KELUAR
-// ======================================
-
-async function loadRiwayatKeluar() {
-
-const tbody = document.getElementById("daftarKeluar");
-
-tbody.innerHTML =
-'<tr><td colspan="6">Memuat riwayat...</td></tr>';
-
-const {data,error} = await supabaseClient
-.from("barang_keluar")
-.select("*")
-.order("id",{ascending:false});
-
-if(error) {
-
-tbody.innerHTML =
-'<tr><td colspan="6">Gagal memuat riwayat.</td></tr>';
-
-document.getElementById("statusKeluar").textContent =
-error.message;
-
-return;
-
+async function loadRiwayatMasuk(){
+ const tbody=$("daftarMasuk");tbody.innerHTML='<tr><td colspan="5">Memuat riwayat...</td></tr>';
+ const {data,error}=await supabaseClient.from("barang_masuk").select("*").order("id",{ascending:false});
+ if(error){tbody.innerHTML='<tr><td colspan="5">Gagal memuat riwayat.</td></tr>';$("statusMasuk").textContent=error.message;return;}
+ if(!data?.length){tbody.innerHTML='<tr><td colspan="5">Belum ada transaksi.</td></tr>';return;}
+ const {data:items,error:errBarang}=await supabaseClient.from("barang").select("id,nama_barang");
+ if(errBarang){tbody.innerHTML='<tr><td colspan="5">Gagal memuat nama barang.</td></tr>';return;}
+ const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
+ tbody.innerHTML="";data.forEach((x,i)=>{const tr=document.createElement("tr");
+  [i+1,x.id,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan].forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});tbody.appendChild(tr);});
 }
 
-const {data:daftarBarang,error:errorBarang} =
-await supabaseClient
-.from("barang")
-.select("id,nama_barang");
-
-if(errorBarang) {
-
-tbody.innerHTML =
-'<tr><td colspan="6">Gagal memuat nama barang.</td></tr>';
-
-return;
-
-}
-
-const namaBarang = {};
-
-daftarBarang.forEach(barang => {
-
-namaBarang[barang.id] = barang.nama_barang;
-
+// BARANG KELUAR (menggunakan fungsi database/RPC yang sudah dipakai aplikasi)
+$("keluarForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+ const barangId=Number($("pilihBarangKeluar").value),jumlah=Number($("jumlahKeluar").value),keterangan=$("keteranganKeluar").value.trim(),btn=$("simpanKeluar");
+ if(!barangId){alert("Silakan pilih barang terlebih dahulu.");return;}
+ if(!Number.isSafeInteger(jumlah)||jumlah<=0){alert("Jumlah barang keluar harus lebih dari nol.");return;}
+ if(!keterangan){alert("Keterangan wajib diisi.");return;}
+ btn.disabled=true;btn.textContent="MENYIMPAN...";
+ try{
+  const {data,error}=await supabaseClient.rpc("proses_barang_keluar",{p_barang_id:barangId,p_jumlah:jumlah,p_keterangan:keterangan});
+  if(error)throw error;
+  if(!data||data.stok_lama===undefined||data.jumlah_keluar===undefined||data.stok_baru===undefined)throw new Error("Format hasil transaksi tidak sesuai.");
+  alert("Barang keluar berhasil disimpan.\nStok sebelumnya: "+data.stok_lama+"\nJumlah keluar: "+data.jumlah_keluar+"\nSisa stok: "+data.stok_baru);
+  this.reset();$("stokTersedia").value="";$("statusKeluar").textContent="Transaksi berhasil disimpan.";
+  await loadPilihanBarangKeluar();await loadRiwayatKeluar();
+ }catch(err){alert("Barang keluar gagal disimpan: "+err.message);}
+ finally{btn.disabled=false;btn.textContent="SIMPAN BARANG KELUAR";}
 });
-
-tbody.innerHTML = "";
-
-if(!data || data.length === 0) {
-
-tbody.innerHTML =
-'<tr><td colspan="6">Belum ada transaksi barang keluar.</td></tr>';
-
-return;
-
+async function loadRiwayatKeluar(){
+ const tbody=$("daftarKeluar");tbody.innerHTML='<tr><td colspan="6">Memuat riwayat...</td></tr>';
+ const {data,error}=await supabaseClient.from("barang_keluar").select("*").order("id",{ascending:false});
+ if(error){tbody.innerHTML='<tr><td colspan="6">Gagal memuat riwayat.</td></tr>';$("statusKeluar").textContent=error.message;return;}
+ const {data:items,error:errBarang}=await supabaseClient.from("barang").select("id,nama_barang");
+ if(errBarang){tbody.innerHTML='<tr><td colspan="6">Gagal memuat nama barang.</td></tr>';return;}
+ const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
+ tbody.innerHTML="";
+ if(!data?.length){tbody.innerHTML='<tr><td colspan="6">Belum ada transaksi barang keluar.</td></tr>';return;}
+ data.forEach((x,i)=>{const tr=document.createElement("tr");
+  [i+1,x.id,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan,x.created_at?new Date(x.created_at).toLocaleString("id-ID"):"-"]
+   .forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});tbody.appendChild(tr);});
 }
 
-data.forEach((transaksi,index) => {
-
-const tr = document.createElement("tr");
-
-const isi = [
-
-index + 1,
-
-transaksi.id,
-
-namaBarang[transaksi.barang_id] || "Barang tidak ditemukan",
-
-transaksi.jumlah,
-
-transaksi.keterangan,
-
-transaksi.created_at
-? new Date(transaksi.created_at).toLocaleString("id-ID")
-: "-"
-
-];
-
-isi.forEach(nilai => {
-
-const td = document.createElement("td");
-
-td.textContent = nilai ?? "";
-
-tr.appendChild(td);
-
+// PERMINTAAN BARANG
+$("permintaanForm").addEventListener("submit",async function(event){
+ event.preventDefault();
+ const barangId=Number($("pilihBarangPermintaan").value),jumlah=Number($("jumlahPermintaan").value);
+ const payload={nama_pemohon:$("namaPemohon").value.trim(),bagian_ruang:$("bagianRuang").value.trim(),jabatan:$("jabatanPemohon").value.trim(),barang_id:barangId,jumlah,keterangan:$("keteranganPermintaan").value.trim(),status:"menunggu"};
+ if(!payload.nama_pemohon||!payload.bagian_ruang||!payload.jabatan||!payload.keterangan||!Number.isSafeInteger(barangId)||barangId<=0||!Number.isSafeInteger(jumlah)||jumlah<=0){alert("Lengkapi data permintaan dengan benar.");return;}
+ const btn=$("simpanPermintaan");btn.disabled=true;btn.textContent="MENGIRIM...";
+ try{const {error}=await supabaseClient.from("permintaan").insert([payload]);if(error)throw error;
+  alert("Permintaan barang berhasil dikirim.");this.reset();$("statusPermintaan").textContent="Permintaan berhasil dikirim dan menunggu proses.";await loadRiwayatPermintaan();
+ }catch(err){alert("Permintaan gagal dikirim: "+err.message);}
+ finally{btn.disabled=false;btn.textContent="KIRIM PERMINTAAN";}
 });
-
-tbody.appendChild(tr);
-
-});
-
+async function loadRiwayatPermintaan(){
+ const tbody=$("daftarPermintaan");tbody.innerHTML='<tr><td colspan="8">Memuat data...</td></tr>';
+ const {data,error}=await supabaseClient.from("permintaan").select("*").order("id",{ascending:false});
+ if(error){tbody.innerHTML='<tr><td colspan="8">Gagal memuat data.</td></tr>';$("statusPermintaan").textContent=error.message;return;}
+ if(!data?.length){tbody.innerHTML='<tr><td colspan="8">Belum ada permintaan.</td></tr>';return;}
+ const {data:items,error:errBarang}=await supabaseClient.from("barang").select("id,nama_barang");
+ if(errBarang){tbody.innerHTML='<tr><td colspan="8">Gagal memuat nama barang.</td></tr>';return;}
+ const names=Object.fromEntries((items||[]).map(x=>[String(x.id),x.nama_barang]));
+ tbody.innerHTML="";data.forEach((x,i)=>{const tr=document.createElement("tr");
+  [i+1,x.nama_pemohon,x.bagian_ruang,x.jabatan,names[String(x.barang_id)]||"Barang tidak ditemukan",x.jumlah,x.keterangan,x.status]
+   .forEach(v=>{const td=document.createElement("td");td.textContent=v??"";tr.appendChild(td);});tbody.appendChild(tr);});
 }
 
-
-// ======================================
-// SIMPAN BARANG KELUAR
-// ======================================
-
-document.getElementById("keluarForm")
-.addEventListener("submit",async function(event) {
-
-event.preventDefault();
-
-const barangId =
-document.getElementById("pilihBarangKeluar").value;
-
-const jumlah =
-Number(document.getElementById("jumlahKeluar").value);
-
-const keterangan =
-document.getElementById("keteranganKeluar").value.trim();
-
-const tombol =
-document.getElementById("simpanKeluar");
-
-if(!barangId) {
-
-alert("Silakan pilih barang terlebih dahulu.");
-
-return;
-
-}
-
-if(!Number.isSafeInteger(jumlah) || jumlah <= 0) {
-
-alert("Jumlah barang keluar harus lebih dari nol.");
-
-return;
-
-}
-
-if(!keterangan) {
-
-alert("Keterangan wajib diisi.");
-
-return;
-
-}
-
-tombol.disabled = true;
-
-tombol.textContent = "MENYIMPAN...";
-
-try {
-
-const {data,error} = await supabaseClient.rpc(
-"proses_barang_keluar",
-{
-p_barang_id:Number(barangId),
-p_jumlah:jumlah,
-p_keterangan:keterangan
-}
-);
-
-if(error) throw error;
-
-if(!data ||
-data.stok_lama === undefined ||
-data.jumlah_keluar === undefined ||
-data.stok_baru === undefined) {
-
-throw new Error("Format hasil transaksi tidak sesuai.");
-
-}
-
-alert(
-"Alhamdulillah, barang keluar berhasil disimpan.\n\n" +
-"Stok sebelumnya: " + data.stok_lama + "\n" +
-"Jumlah keluar: " + data.jumlah_keluar + "\n" +
-"Sisa stok: " + data.stok_baru
-);
-
-this.reset();
-
-document.getElementById("stokTersedia").value = "";
-
-document.getElementById("statusKeluar").textContent =
-"Transaksi berhasil disimpan.";
-
-await loadPilihanBarangKeluar();
-
-await loadRiwayatKeluar();
-
-} catch(error) {
-
-alert(
-"Barang keluar gagal disimpan: " + error.message
-);
-
-} finally {
-
-tombol.disabled = false;
-
-tombol.textContent = "SIMPAN BARANG KELUAR";
-
-}
-
-});
-
-// ======================================
 // LAPORAN STOK OPNAME
-// ======================================
-
-let dataLaporan = [];
-
-document.getElementById("tampilkanLaporan")
-.addEventListener("click", async function() {
-
-const mulai = document.getElementById("tanggalMulai").value;
-const akhir = document.getElementById("tanggalAkhir").value;
-
-const status = document.getElementById("statusLaporan");
-const hasil = document.getElementById("hasilLaporan");
-const tbody = document.getElementById("daftarLaporan");
-
-if(!mulai || !akhir) {
-  alert("Pilih tanggal mulai dan tanggal akhir.");
-  return;
+let dataLaporan=[];
+let periodeAktif={mulai:"",akhir:""};
+function tanggalISOPlusOne(iso){
+ const d=new Date(iso+"T00:00:00");d.setDate(d.getDate()+1);
+ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 }
-
-if(mulai > akhir) {
-  alert("Tanggal mulai tidak boleh melebihi tanggal akhir.");
-  return;
-}
-
-const tombol = this;
-tombol.disabled = true;
-tombol.textContent = "MEMUAT LAPORAN...";
-
-try {
-
-  const awal = mulai + "T00:00:00+07:00";
-
-  const tanggalBesok = new Date(akhir + "T00:00:00");
-  tanggalBesok.setDate(tanggalBesok.getDate() + 1);
-
-  const tahun = tanggalBesok.getFullYear();
-  const bulan = String(tanggalBesok.getMonth()+1).padStart(2,"0");
-  const hari = String(tanggalBesok.getDate()).padStart(2,"0");
-
-  const batas = `${tahun}-${bulan}-${hari}T00:00:00+07:00`;
-
-  const [barangResult, masukResult, keluarResult] =
-  await Promise.all([
-
-    supabaseClient.from("barang")
-    .select("*")
-    .order("id"),
-
-    supabaseClient.from("barang_masuk")
-    .select("barang_id,jumlah,created_at")
-    .gte("created_at",awal)
-    .lt("created_at",batas),
-
-    supabaseClient.from("barang_keluar")
-    .select("barang_id,jumlah,created_at")
-    .gte("created_at",awal)
-    .lt("created_at",batas)
-
+$("tampilkanLaporan").addEventListener("click",async function(){
+ const mulai=$("tanggalMulai").value,akhir=$("tanggalAkhir").value,status=$("statusLaporan"),hasil=$("hasilLaporan"),tbody=$("daftarLaporan"),btn=this;
+ if(!mulai||!akhir){alert("Pilih tanggal mulai dan tanggal akhir.");return;}
+ if(mulai>akhir){alert("Tanggal mulai tidak boleh melebihi tanggal akhir.");return;}
+ btn.disabled=true;btn.textContent="MEMUAT LAPORAN...";status.textContent="";hasil.classList.add("hidden");
+ try{
+  // Batas waktu menggunakan WIB (UTC+7), tanggal akhir dibuat eksklusif.
+  const awal=mulai+"T00:00:00+07:00",batas=tanggalISOPlusOne(akhir)+"T00:00:00+07:00";
+  const [br,mr,kr,ms,ks]=await Promise.all([
+   supabaseClient.from("barang").select("id,kode_barang,nama_barang,satuan,stock_awal,stock_saat_ini,stok_minimum").order("id",{ascending:true}),
+   supabaseClient.from("barang_masuk").select("barang_id,jumlah,created_at").gte("created_at",awal).lt("created_at",batas),
+   supabaseClient.from("barang_keluar").select("barang_id,jumlah,created_at").gte("created_at",awal).lt("created_at",batas),
+   supabaseClient.from("barang_masuk").select("barang_id,jumlah,created_at").gte("created_at",batas),
+   supabaseClient.from("barang_keluar").select("barang_id,jumlah,created_at").gte("created_at",batas)
   ]);
-
-  if(barangResult.error) throw barangResult.error;
-  if(masukResult.error) throw masukResult.error;
-  if(keluarResult.error) throw keluarResult.error;
-
-  const daftarMasuk = {};
-  const daftarKeluar = {};
-
-  (masukResult.data || []).forEach(item => {
-    const id = String(item.barang_id);
-    daftarMasuk[id] = (daftarMasuk[id] || 0) + Number(item.jumlah);
+  if(br.error)throw br.error;if(mr.error)throw mr.error;if(kr.error)throw kr.error;
+  if(ms.error)throw ms.error;if(ks.error)throw ks.error;
+  const totalMasuk={},totalKeluar={},masukSesudah={},keluarSesudah={};
+  (mr.data||[]).forEach(x=>{const id=String(x.barang_id);totalMasuk[id]=(totalMasuk[id]||0)+Number(x.jumlah||0);});
+  (kr.data||[]).forEach(x=>{const id=String(x.barang_id);totalKeluar[id]=(totalKeluar[id]||0)+Number(x.jumlah||0);});
+  (ms.data||[]).forEach(x=>{const id=String(x.barang_id);masukSesudah[id]=(masukSesudah[id]||0)+Number(x.jumlah||0);});
+  (ks.data||[]).forEach(x=>{const id=String(x.barang_id);keluarSesudah[id]=(keluarSesudah[id]||0)+Number(x.jumlah||0);});
+  dataLaporan=(br.data||[]).map(x=>{
+   const id=String(x.id),masuk=totalMasuk[id]||0,keluar=totalKeluar[id]||0;
+   const stokAkhir=(Number(x.stock_saat_ini)||0)-(masukSesudah[id]||0)+(keluarSesudah[id]||0);
+   const stokAwalPeriode=stokAkhir-masuk+keluar,minimum=Number(x.stok_minimum)||0;
+   return {kode:x.kode_barang||"",nama:x.nama_barang||"",satuan:x.satuan||"",stokAwal:stokAwalPeriode,masuk,keluar,stokAkhir,minimum,status:stokAkhir<=minimum?"MENIPIS":"AMAN"};
   });
-
-  (keluarResult.data || []).forEach(item => {
-    const id = String(item.barang_id);
-    daftarKeluar[id] = (daftarKeluar[id] || 0) + Number(item.jumlah);
-  });
-
-  dataLaporan = (barangResult.data || []).map(item => {
-
-    const id = String(item.id);
-
-    const masuk = daftarMasuk[id] || 0;
-    const keluar = daftarKeluar[id] || 0;
-    const stok = Number(item.stok_saat_ini) || 0;
-    const minimum = Number(item.stok_minimum) || 0;
-
-    return {
-      kode: item.kode_barang || "",
-      nama: item.nama_barang || "",
-      satuan: item.satuan || "",
-      stokAwal: Number(item.stok_awal) || 0,
-      masuk: masuk,
-      keluar: keluar,
-      stokAkhir: stok,
-      minimum: minimum,
-      status: stok <= minimum ? "MENIPIS" : "AMAN"
-    };
-
-  });
-
-  tbody.innerHTML = "";
-
-  dataLaporan.forEach((item,index) => {
-
-    const tr = document.createElement("tr");
-
-    [
-      index+1,
-      item.kode,
-      item.nama,
-      item.satuan,
-      item.stokAwal,
-      item.masuk,
-      item.keluar,
-      item.stokAkhir,
-      item.minimum,
-      item.status
-    ].forEach(nilai => {
-
-      const td = document.createElement("td");
-      td.textContent = nilai;
-      tr.appendChild(td);
-
-    });
-
-    tbody.appendChild(tr);
-
-  });
-
-  if(dataLaporan.length === 0) {
-    tbody.innerHTML =
-    '<tr><td colspan="10">Belum ada data barang.</td></tr>';
-  }
-
-  document.getElementById("periodeLaporan").textContent =
-  "Periode: " + mulai + " sampai " + akhir;
-
-  hasil.classList.remove("hidden");
-
-  status.textContent =
-  "Laporan berhasil dibuat. Jumlah barang: " + dataLaporan.length;
-
-  window.scrollTo(0,hasil.offsetTop);
-
-} catch(error) {
-
-  alert("Gagal membuat laporan: " + error.message);
-
-} finally {
-
-  tombol.disabled = false;
-  tombol.textContent = "TAMPILKAN LAPORAN";
-
-}
-
+  tbody.innerHTML="";
+  if(!dataLaporan.length)tbody.innerHTML='<tr><td colspan="10">Belum ada data barang.</td></tr>';
+  dataLaporan.forEach((x,i)=>{const tr=document.createElement("tr");
+   [i+1,x.kode,x.nama,x.satuan,x.stokAwal,x.masuk,x.keluar,x.stokAkhir,x.minimum,x.status].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td);});tbody.appendChild(tr);});
+  periodeAktif={mulai,akhir};$("periodeLaporan").textContent="Periode: "+mulai+" sampai "+akhir;
+  hasil.classList.remove("hidden");status.textContent="Laporan berhasil dibuat. Jumlah barang: "+dataLaporan.length;
+  hasil.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(err){status.textContent="Gagal membuat laporan: "+err.message;alert("Gagal membuat laporan: "+err.message);}
+ finally{btn.disabled=false;btn.textContent="TAMPILKAN LAPORAN";}
 });
 
-
-// ======================================
-// UNDUH LAPORAN EXCEL
-// ======================================
-
-document.getElementById("cetakExcel")
-.onclick = function() {
-
-  if(!dataLaporan.length) {
-    alert("Tampilkan laporan terlebih dahulu.");
-    return;
-  }
-
-  const tanggalMulai =
-  document.getElementById("tanggalMulai").value;
-
-  const tanggalAkhir =
-  document.getElementById("tanggalAkhir").value;
-
-  const baris = dataLaporan.map((item,index) => ({
-    "No": index+1,
-    "Kode Barang": item.kode,
-    "Nama Barang": item.nama,
-    "Satuan": item.satuan,
-    "Stok Awal": item.stokAwal,
-    "Barang Masuk": item.masuk,
-    "Barang Keluar": item.keluar,
-    "Stok Akhir": item.stokAkhir,
-    "Stok Minimum": item.minimum,
-    "Status": item.status
-  }));
-
-  const worksheet = XLSX.utils.json_to_sheet([
-    {"LAPORAN":"MAHKAMAH SYAR'IYAH LHOKSUKON"},
-    {"LAPORAN":"LAPORAN STOK OPNAME FISIK"},
-    {"LAPORAN":"Periode: " + tanggalMulai + " s.d. " + tanggalAkhir},
-    {},
-    ...baris
-  ]);
-
-  worksheet["!cols"] = [
-    {wch:6},{wch:15},{wch:25},{wch:12},
-    {wch:12},{wch:14},{wch:14},{wch:12},
-    {wch:14},{wch:14}
-  ];
-
-  const workbook = XLSX.utils.book_new();
-
-  XLSX.utils.book_append_sheet(
-    workbook,worksheet,"Laporan Stok"
-  );
-
-  XLSX.writeFile(
-    workbook,
-    "Laporan_Stok_Opname_" + tanggalMulai + "_" + tanggalAkhir + ".xlsx"
-  );
-
+// EKSPOR EXCEL
+$("cetakExcel").onclick=function(){
+ if(!dataLaporan.length){alert("Tampilkan laporan terlebih dahulu.");return;}
+ if(typeof XLSX==="undefined"){alert("Komponen Excel belum berhasil dimuat. Periksa koneksi internet.");return;}
+ const rows=[
+  ["MAHKAMAH SYAR'IYAH LHOKSUKON"],
+  ["LAPORAN STOK OPNAME FISIK"],
+  ["Periode: "+periodeAktif.mulai+" s.d. "+periodeAktif.akhir],
+  [],
+  ["No.","Kode Barang","Nama Barang","Satuan","Stok Awal Periode","Barang Masuk","Barang Keluar","Stok Akhir","Stok Minimum","Status"],
+  ...dataLaporan.map((x,i)=>[i+1,x.kode,x.nama,x.satuan,x.stokAwal,x.masuk,x.keluar,x.stokAkhir,x.minimum,x.status])
+ ];
+ const ws=XLSX.utils.aoa_to_sheet(rows);
+ ws["!cols"]=[{wch:7},{wch:17},{wch:28},{wch:12},{wch:19},{wch:15},{wch:15},{wch:14},{wch:15},{wch:13}];
+ ws["!merges"]=[{s:{r:0,c:0},e:{r:0,c:9}},{s:{r:1,c:0},e:{r:1,c:9}},{s:{r:2,c:0},e:{r:2,c:9}}];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Laporan Stok");
+ XLSX.writeFile(wb,"Laporan_Stok_Opname_"+periodeAktif.mulai+"_"+periodeAktif.akhir+".xlsx");
 };
 
-
-// ======================================
-// UNDUH LAPORAN PDF
-// ======================================
-
-document.getElementById("cetakPDF")
-.onclick = function() {
-
-  if(!dataLaporan.length) {
-    alert("Tampilkan laporan terlebih dahulu.");
-    return;
-  }
-
-  const { jsPDF } = window.jspdf;
-
-  const doc = new jsPDF({
-    orientation:"landscape",
-    unit:"mm",
-    format:"a4"
+// EKSPOR PDF
+$("cetakPDF").onclick=function(){
+ if(!dataLaporan.length){alert("Tampilkan laporan terlebih dahulu.");return;}
+ if(!window.jspdf?.jsPDF){alert("Komponen PDF belum berhasil dimuat. Periksa koneksi internet.");return;}
+ const {jsPDF}=window.jspdf,doc=new jsPDF({orientation:"landscape",unit:"mm",format:"a4"});
+ const mulai=periodeAktif.mulai,akhir=periodeAktif.akhir;
+ const cols=["No","Kode","Nama Barang","Satuan","Stok Awal","Masuk","Keluar","Stok Akhir","Stok Minimum","Status"];
+ const widths=[9,22,48,18,23,20,20,23,25,20],left=8,tableWidth=widths.reduce((a,b)=>a+b,0);
+ let y=37;
+ function heading(){
+  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text("MAHKAMAH SYAR'IYAH LHOKSUKON",148.5,12,{align:"center"});
+  doc.setFontSize(11);doc.text("LAPORAN STOK OPNAME FISIK",148.5,19,{align:"center"});
+  doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text("Periode: "+mulai+" s.d. "+akhir,148.5,25,{align:"center"});
+  y=31;doc.setFont("helvetica","bold");doc.setFontSize(7);
+  let x=left;cols.forEach((c,i)=>{doc.rect(x,y,widths[i],8);doc.text(c,x+widths[i]/2,y+5.2,{align:"center"});x+=widths[i];});
+  y+=8;doc.setFont("helvetica","normal");
+ }
+ heading();
+ dataLaporan.forEach((r,i)=>{
+  if(y>190){doc.addPage();heading();}
+  const vals=[i+1,r.kode,r.nama,r.satuan,r.stokAwal,r.masuk,r.keluar,r.stokAkhir,r.minimum,r.status];
+  let x=left;doc.setFontSize(7);
+  vals.forEach((v,j)=>{
+   doc.rect(x,y,widths[j],7);
+   let txt=String(v??"");
+   const maxChars=j===2?29:(j===1?14:12);if(txt.length>maxChars)txt=txt.slice(0,maxChars-2)+"..";
+   doc.text(txt,x+1,y+4.7);x+=widths[j];
   });
-
-  const mulai =
-  document.getElementById("tanggalMulai").value;
-
-  const akhir =
-  document.getElementById("tanggalAkhir").value;
-
-  doc.setFontSize(14);
-  doc.text("MAHKAMAH SYAR'IYAH LHOKSUKON",148,12,{align:"center"});
-
-  doc.setFontSize(12);
-  doc.text("LAPORAN STOK OPNAME FISIK",148,20,{align:"center"});
-
-  doc.setFontSize(9);
-  doc.text("Periode: " + mulai + " s.d. " + akhir,148,27,{align:"center"});
-
-  const kolom = [
-    "No","Kode","Nama Barang","Satuan",
-    "Stok Awal","Masuk","Keluar",
-    "Stok Akhir","Stok Minimum","Status"
-  ];
-
-  const lebar = [9,20,42,18,22,20,20,22,24,20];
-
-  let y = 36;
-
-  function buatHeader() {
-
-    let x = 8;
-
-    doc.setFontSize(8);
-    doc.setFont(undefined,"bold");
-
-    kolom.forEach((judul,i) => {
-      doc.rect(x,y,lebar[i],9);
-      doc.text(judul,x+1,y+6);
-      x += lebar[i];
-    });
-
-    y += 9;
-    doc.setFont(undefined,"normal");
-
-  }
-
-  buatHeader();
-
-  dataLaporan.forEach((item,index) => {
-
-    if(y > 185) {
-      doc.addPage();
-      y = 15;
-      buatHeader();
-    }
-
-    const nilai = [
-      index+1,
-      item.kode,
-      item.nama,
-      item.satuan,
-      item.stokAwal,
-      item.masuk,
-      item.keluar,
-      item.stokAkhir,
-      item.minimum,
-      item.status
-    ];
-
-    let x = 8;
-
-    nilai.forEach((isi,i) => {
-
-      doc.rect(x,y,lebar[i],8);
-
-      let teks = String(isi);
-
-      if(i === 2 && teks.length > 23) {
-        teks = teks.substring(0,22) + "...";
-      }
-
-      doc.setFontSize(7);
-      doc.text(teks,x+1,y+5);
-
-      x += lebar[i];
-
-    });
-
-    y += 8;
-
-  });
-
-  doc.save(
-    "Laporan_Stok_Opname_" + mulai + "_" + akhir + ".pdf"
-  );
-
+  y+=7;
+ });
+ const pagesCount=doc.internal.getNumberOfPages();
+ for(let p=1;p<=pagesCount;p++){doc.setPage(p);doc.setFontSize(8);doc.text("Halaman "+p+" dari "+pagesCount,289,204,{align:"right"});}
+ doc.save("Laporan_Stok_Opname_"+mulai+"_"+akhir+".pdf");
 };
-// ======================================
+
 // LOGOUT
-// ======================================
-
-document.getElementById("logoutButton").onclick =
-async function() {
-
-if(!confirm("Apakah Anda yakin ingin logout?")) return;
-
-const tombol = this;
-
-tombol.disabled = true;
-
-try {
-
-const {error} = await supabaseClient.auth.signOut();
-
-if(error) throw error;
-
-window.location.href = "index.html";
-
-} catch(error) {
-
-alert("Logout gagal: " + error.message);
-
-tombol.disabled = false;
-
-}
-
+$("logoutButton").onclick=async function(){
+ if(!confirm("Apakah Anda yakin ingin logout?"))return;
+ const btn=this;btn.disabled=true;
+ try{const {error}=await supabaseClient.auth.signOut();if(error)throw error;window.location.href="index.html";}
+ catch(err){alert("Logout gagal: "+err.message);btn.disabled=false;}
 };
 
-
-// ======================================
 // MULAI APLIKASI
-// ======================================
-
-(async function initApp() {
-
-try {
-
-const berhasil = await checkLogin();
-
-if(!berhasil) return;
-
-await showPage("home");
-
-} catch(error) {
-
-alert("Aplikasi gagal dimulai: " + error.message);
-
-}
-
+(async function initApp(){
+ try{const ok=await checkLogin();if(!ok)return;await showPage("home");}
+ catch(err){alert("Aplikasi gagal dimulai: "+err.message);}
 })();
-
 </script>
-
 </body>
 </html>
