@@ -75,7 +75,16 @@ footer{text-align:center;padding:20px;font-size:12px;color:#64748b}
 <div id="masukPage" class="hidden">
  <div class="panel"><h3>📥 BARANG MASUK</h3><button class="secondary" data-page="home">KEMBALI</button><p id="statusMasuk" class="status"></p></div>
  <div class="panel"><h3>FORMULIR BARANG MASUK</h3><form id="masukForm">
-  <label>Pilih Nama Barang</label><select id="pilihBarang" required><option value="">Pilih barang</option></select>
+  <label>Pilih / Ketik Nama Barang</label>
+<input
+ id="pilihBarangPermintaan"
+ type="text"
+ list="daftarBarangPermintaan"
+ placeholder="Ketik kode atau nama barang..."
+ autocomplete="off"
+ required
+>
+<datalist id="daftarBarangPermintaan"></datalist>
   <label>Jumlah Barang Masuk</label><input id="jumlahMasuk" type="number" min="1" step="1" required>
   <label>Keterangan</label><textarea id="keteranganMasuk" placeholder="Pengadaan kantor atau kiriman persediaan" required></textarea>
   <button type="submit" class="primary" id="simpanMasuk">SIMPAN BARANG MASUK</button><button type="reset" class="secondary">BERSIHKAN</button>
@@ -363,14 +372,63 @@ async function loadPilihanBarang(){
  }
 }
 
-async function loadPilihanBarangPermintaan(){
- try {
-  await isiPilihanBarang("pilihBarangPermintaan");
- } catch(e) {
-  $("statusPermintaan").textContent=e.message;
- }
-}
+let pilihanBarangPermintaan = new Map();
 
+async function loadPilihanBarangPermintaan(){
+
+ const input = $("pilihBarangPermintaan");
+ const daftar = $("daftarBarangPermintaan");
+
+ input.value = "";
+ daftar.innerHTML = "";
+ pilihanBarangPermintaan.clear();
+
+ try {
+
+  const {data, error} = await supabaseClient
+   .from("barang")
+   .select("id,kode_barang,nama_barang,satuan")
+   .order("nama_barang");
+
+  if(error) throw error;
+
+  if(!data || data.length === 0){
+   $("statusPermintaan").textContent =
+    "Belum ada data barang. Tambahkan barang terlebih dahulu.";
+   return;
+  }
+
+  data.forEach(item => {
+
+   const label = [
+    item.kode_barang,
+    item.nama_barang
+   ].filter(Boolean).join(" - ");
+
+   const option = document.createElement("option");
+   option.value = label;
+   option.label = item.satuan || "";
+
+   daftar.appendChild(option);
+
+   pilihanBarangPermintaan.set(
+    label.trim().toLowerCase(),
+    item
+   );
+
+  });
+
+  $("statusPermintaan").textContent =
+   "Daftar barang siap. Ketik kode atau nama barang.";
+
+ } catch(e) {
+
+  $("statusPermintaan").textContent =
+   "Gagal memuat daftar barang: " + e.message;
+
+ }
+
+}
 async function loadPilihanBarangKeluar() {
  const select=$("pilihBarangKeluar");
  select.innerHTML='<option value="">Memuat barang...</option>';
@@ -625,7 +683,18 @@ $("permintaanForm").addEventListener("reset",function(){
 $("permintaanForm").addEventListener("submit",async function(event){
  event.preventDefault();
 
- const barangId=Number($("pilihBarangPermintaan").value);
+ const namaBarangDipilih=$("pilihBarangPermintaan").value.trim();
+
+const barangTerpilih=pilihanBarangPermintaan.get(
+ namaBarangDipilih.toLowerCase()
+);
+
+if(!barangTerpilih){
+ alert("Silakan pilih nama barang dari daftar yang muncul.");
+ return;
+}
+
+const barangId=Number(barangTerpilih.id);
  const jumlah=Number($("jumlahPermintaan").value);
  const tanggal=$("tanggalPermintaan").value;
 
