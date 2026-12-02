@@ -374,7 +374,55 @@ async function loadPilihanBarang(){
 
 let pilihanBarangPermintaan = new Map();
 
-async function loadPilihanBarangPermintaan(){
+async function loadPilihanBarangPermintaan() {
+  const input = $("pilihBarangPermintaan");
+  const daftar = $("daftarBarangPermintaan");
+
+  if (!input || !daftar) {
+    console.error("Kolom nama barang atau datalist tidak ditemukan.");
+    return;
+  }
+
+  input.value = "";
+  daftar.innerHTML = "";
+  pilihanBarangPermintaan.clear();
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("barang")
+      .select("id, nama_barang, kode_barang")
+      .order("nama_barang", { ascending: true });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      throw new Error("Data barang belum tersedia.");
+    }
+
+    data.forEach(function(barang) {
+      const nama = barang.nama_barang;
+
+      pilihanBarangPermintaan.set(
+        nama,
+        Number(barang.id)
+      );
+
+      const option = document.createElement("option");
+      option.value = nama;
+      daftar.appendChild(option);
+    });
+
+    console.log("Pilihan barang berhasil dimuat:", data.length);
+
+  } catch (e) {
+    console.error("Gagal memuat pilihan barang:", e);
+
+    const status = $("statusPermintaan");
+    if (status) {
+      status.textContent = "Gagal memuat nama barang: " + e.message;
+    }
+  }
+}{
 
  const input = $("pilihBarangPermintaan");
  const daftar = $("daftarBarangPermintaan");
